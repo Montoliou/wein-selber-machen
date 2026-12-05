@@ -459,5 +459,20 @@ sehen — bei Messgeräten erst Foto der Skala, dann Urteil. Vinoferm 0,985–1,
 bestellen (Shopseite blockiert automatische Abrufe, Lagerstand ungeprüft). Zusätzlich hat
 Andi eine Tauchspindel nachbestellt (Ersatz für die zerbrochene Notimin).
 
-**Kalender-Connector** lieferte am 05.12. einen Anmeldefehler — Termine anlegen und prüfen
-geht erst nach neuer Verbindung.
+**Kalender:** Der Connector „small-business google-calendar" liefert einen Anmeldefehler, der
+zweite Google-Kalender-Connector (`mcp__b071725d-…`) funktioniert. Am 05.12. darüber die Serie
+„Wein: Ausbau-Kontrolle" auf den neuen Stand gebracht (Gefäßliste, Nachfüllen mit trockenem
+Rotwein, Kahm-Hinweis) und „Feinspindel bestellen" für 07.12. 18:00 angelegt, beides geprüft.
+
+## Zweiter Abstich (05.12.2026)
+
+Kahmhaut auf allen Ballons (Pegel gesunken, kein CO₂-Schutz mehr), Geruch überall sauber.
+Sofort abgestochen, nach Andis Vorschlag über **einen** Bottich statt drei. Alles mit 3 ml
+Stammlösung je Liter (≈ 30 mg/L). Neu im Regal: Vorlauf in Ballon 1 (ehemals 5), 3, 4, 5, 6;
+**Presswein jetzt im Glas des ehemaligen Ballons 2, beschriftet „7"**. Aufgefüllt mit
+trockenem Kaufwein (Bon Soir Rouge, 6 g/L Zucker), höchstens 0,5 L je Ballon; Ballon 6
+enthält rund ein Sechstel Kaufwein. Füllregel ab jetzt: 1–2 cm unter den Stopfen.
+**Lehre:** Bei Kaufwein erst den Zucker prüfen (QR-Code „Zutaten und Nährwerte"), die
+Regalangabe „trocken" reicht nicht — trocken darf bis 9 g/L haben.
+Noch offen: Jahrgang in der App nachtragen (Press-Gate 09.09., Abstiche 26.09. und 05.12.,
+Schwefel 26.09., 09.10., 05.12.) — Anleitung steht aus.

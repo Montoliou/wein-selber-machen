@@ -982,3 +982,201 @@ describe('Ausbau im DOM', () => {
     expect(stand.ereignisse.find(ereignis => ereignis.art === 'schwefeln')?.zeit).toBe(new Date('2026-10-04T10:15').toISOString())
   })
 })
+
+describe('H12 Keller und Kontrolle über Klicks', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="app"></div>'
+    history.replaceState(null, '', '/')
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1180 })
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+  })
+
+  function kellerStand() {
+    const stand = abstichStand(['vorlauf', 'vorlauf', 'vorlauf', 'vorlauf', 'vorlauf'], 26.5, true)
+    stand.reminder = []
+    for (const charge of stand.chargen) {
+      charge.phase = 'AUSBAU'
+      charge.phaseSeit = '2026-10-09T10:00:00.000Z'
+      charge.kopfraumLiter = 0
+      stand.messungen.push({ id: `fuell-${charge.id}`, chargeId: charge.id, zeit: charge.phaseSeit, typ: 'fuellstand', wert: null, text: 'im Hals' })
+    }
+    return stand
+  }
+
+  function oeffneKontrolle(stand = kellerStand()) {
+    const root = document.querySelector<HTMLElement>('#app')!
+    new WeinbegleiterApp(root, stand, []).start()
+    klicke(root.querySelector('.regal [data-action="keller-kontrolle"]'))
+    return { root, stand }
+  }
+
+  it('zeigt nach echtem H10-Abstich fünf gefüllte und ein leeres Gefäß auf Heute', async () => {
+    const stand = abstichStand(['vorlauf', 'vorlauf', 'vorlauf', 'vorlauf', 'vorlauf'], 27.73)
+    const root = document.querySelector<HTMLElement>('#app')!
+    history.replaceState(null, '', `/#charge/${stand.chargen[0]!.id}`)
+    new WeinbegleiterApp(root, stand, []).start()
+    await fuehreAbstichBisZumSpeichern(root)
+    klicke(root.querySelector('[data-action="nav"][data-view="heute"]'))
+    expect(root.querySelectorAll('.regal-ballon.befuellt')).toHaveLength(5)
+    expect(root.querySelectorAll('.regal-ballon.leer')).toHaveLength(1)
+    expect(root.querySelector('.gaerkurve')).toBeNull()
+    expect(root.querySelector('.los-karte')?.textContent).toContain('bestätigt')
+    klicke(root.querySelector('.regal-ballon.befuellt'))
+    expect(root.querySelector('#runde-titel')?.textContent).toBe('Ausbau-Kontrolle')
+  })
+
+  it.each([['darunter', 'orange'], ['an der Schulter', 'yellow']])('speichert Füllstand %s und zeigt den %s Befund der Regelengine', async (wert, ampel) => {
+    const { root, stand } = oeffneKontrolle()
+    klicke(root.querySelector(`[data-action="kontroll-wahl"][data-wert="${wert}"]`))
+    klicke(root.querySelector('#runde-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(stand.messungen.at(-1)).toMatchObject({ typ: 'fuellstand', text: wert })
+    expect(root.querySelector(`.runden-befund.befund-${ampel}`)).not.toBeNull()
+    klicke(root.querySelector('[data-action="runde-undo"]'))
+    await warteAufRendern()
+    expect(stand.messungen.at(-1)?.text).toBe('im Hals')
+  })
+
+  it('protokolliert nachgefülltes Gärröhrchen und nimmt das Ereignis wieder zurück', async () => {
+    const { root, stand } = oeffneKontrolle()
+    klicke(root.querySelector('[data-action="kontroll-roehrchen"][data-wert="nachgefüllt"]'))
+    klicke(root.querySelector('#runde-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(stand.ereignisse.at(-1)).toMatchObject({ art: 'kontrolle', stoff: 'Gärröhrchen', begruendung: 'Gärröhrchen nachgefüllt.' })
+    klicke(root.querySelector('[data-action="runde-undo"]'))
+    await warteAufRendern()
+    expect(stand.ereignisse).toHaveLength(0)
+  })
+
+  it('sperrt die Schwefel-Kachel ohne Gärende und prüft das Gate auch beim Speichern', async () => {
+    const stand = kellerStand()
+    stand.messungen = stand.messungen.filter(m => m.typ !== 'oechsle')
+    const { root } = oeffneKontrolle(stand)
+    const zugabe = root.querySelector<HTMLInputElement>('[name="zugabe-schwefeln-aktiv"]')!
+    expect(zugabe.disabled).toBe(true)
+    expect(root.querySelector('#schwefel-sperre')?.textContent).toContain('weniger als zwei Dichtemessungen')
+    zugabe.disabled = false
+    klicke(zugabe)
+    klicke(root.querySelector('#runde-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(root.querySelector('#erfassen-fehler')?.textContent).toContain('Schwefel gesperrt')
+    expect(stand.ereignisse).toHaveLength(0)
+  })
+
+  it('speichert in der Kontrolle 16 ml statt des Vorschlags 16,8 ml und bucht 0,16 g Vorrat', async () => {
+    const { root, stand } = oeffneKontrolle()
+    const vorrat = stand.vorrat.find(p => p.id === 'vorrat-kps')!
+    const vorher = vorrat.mengeWert
+    const menge = root.querySelector<HTMLInputElement>('[name="zugabe-schwefeln-menge"]')!
+    expect(menge.value).toBe('16,8')
+    aendere(menge, '16')
+    klicke(root.querySelector('[name="zugabe-schwefeln-aktiv"]'))
+    klicke(root.querySelector('#runde-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(stand.ereignisse.at(-1)).toMatchObject({ art: 'schwefeln', mengeWert: 0.16, mengeEinheit: 'g' })
+    expect(stand.ereignisse.at(-1)?.begruendung).toContain('Vorschlag 16,8 ml, gegeben 16 ml')
+    expect(vorrat.mengeWert).toBeCloseTo(vorher - 0.16)
+    klicke(root.querySelector('[data-action="runde-undo"]'))
+    await warteAufRendern()
+    expect(vorrat.mengeWert).toBeCloseTo(vorher)
+  })
+
+  it('speichert auch im Abstich-Fluss die geänderten 16 ml', async () => {
+    const stand = abstichStand(['vorlauf'], 5.58, true)
+    stand.behaelter = stand.behaelter.filter(b => b.id === 'test-ballon-1')
+    const root = document.querySelector<HTMLElement>('#app')!
+    history.replaceState(null, '', `/#charge/${stand.chargen[0]!.id}`)
+    new WeinbegleiterApp(root, stand, []).start()
+    await fuehreAbstichBisZumSpeichern(root)
+    aendere(root.querySelector<HTMLInputElement>('.schwefel-menge input')!, '16')
+    klicke(root.querySelector('#abstich-schwefel-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(stand.ereignisse.at(-1)).toMatchObject({ art: 'schwefeln', mengeWert: 0.16, mengeEinheit: 'g' })
+    expect(stand.ereignisse.at(-1)?.begruendung).toContain('Vorschlag 16,8 ml, gegeben 16 ml')
+  })
+
+  it('zeigt Gärung oberhalb des Kellers und erhält den Gärverlauf über die Charge', () => {
+    const stand = kellerStand()
+    stand.chargen.push({ ...stand.chargen[0]!, id: 'oktober', los: 'Oktoberlese', name: 'Oktoberlese', phase: 'AKTIVE_GAERUNG', behaelterId: undefined })
+    stand.messungen.push({ id: 'okt-oe', chargeId: 'oktober', typ: 'oechsle', wert: 55, zeit: '2026-10-10T10:00:00Z' })
+    const root = document.querySelector<HTMLElement>('#app')!
+    new WeinbegleiterApp(root, stand, []).start()
+    expect(root.querySelector('.keller-gaerung')?.nextElementSibling?.classList.contains('keller-seite')).toBe(true)
+    klicke(root.querySelector('.los-karte [data-action="charge"]'))
+    expect(root.querySelector('.gaerkurve')).not.toBeNull()
+  })
+
+  it('zeigt Loswerte, Grenzdichte, reale Termine und nur Klimawerte der letzten sieben Tage', () => {
+    const stand = kellerStand()
+    const jetzt = new Date()
+    const letzte = new Date(jetzt.getTime() - 864e5).toISOString()
+    stand.messungen.push({ id: 'grenze', chargeId: stand.chargen[0]!.id, typ: 'oechsle', wert: -3, grenze: 'unter', zeit: letzte })
+    stand.ereignisse.push({ id: 's', chargeId: stand.chargen[0]!.id, art: 'schwefeln', stoff: 'Kaliumpyrosulfit', mengeWert: 0.16, mengeEinheit: 'g', zeit: letzte, begruendung: 'Stammlösung' })
+    stand.klima = [
+      { id: 'alt', zeit: new Date(jetzt.getTime() - 8 * 864e5).toISOString(), temperatur: 30, quelle: 'sensor' },
+      { id: 'min', zeit: letzte, temperatur: 19, quelle: 'sensor' },
+      { id: 'aktuell', zeit: jetzt.toISOString(), temperatur: 20, quelle: 'sensor' },
+    ]
+    const root = document.querySelector<HTMLElement>('#app')!
+    new WeinbegleiterApp(root, stand, []).start()
+    expect(root.querySelector('.los-karte')?.textContent).toContain('< −3 °Oe')
+    expect(root.querySelector('.los-karte')?.textContent).toContain('16 ml')
+    expect(root.querySelector('.keller-klima')?.textContent).toContain('7 Tage 19,0–20,0 °C')
+    expect(root.querySelector('.klima-hinweis')?.textContent).toBe('4 Grad über dem Ziel. Für den Ausbau über Monate zu warm.')
+    const faellig = new Date(new Date(letzte).getTime() + 14 * 864e5)
+    expect(root.querySelector('.keller-aufgaben time')?.textContent).toBe(new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(faellig))
+  })
+
+  it('ändert die Regalposition in der Gefäßverwaltung und sortiert den Keller danach', async () => {
+    const stand = kellerStand()
+    const root = document.querySelector<HTMLElement>('#app')!
+    new WeinbegleiterApp(root, stand, []).start()
+    klicke(root.querySelector('.keller-regal [data-view="mehr"]'))
+    klicke(root.querySelector('[data-action="behaelter-bearbeiten"][data-id="test-ballon-klein"]'))
+    aendere(root.querySelector<HTMLInputElement>('#behaelter-regal')!, '1')
+    aendere(root.querySelector<HTMLInputElement>('#behaelter-name')!, 'Ballon 0')
+    klicke(root.querySelector('#behaelter-verwalten-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(stand.behaelter.find(b => b.id === 'test-ballon-klein')?.regalPosition).toBe(1)
+    klicke(root.querySelector('[data-action="nav"][data-view="heute"]'))
+    expect(root.querySelector('.regal-ballon')?.getAttribute('aria-label')).toContain('Ballon 0')
+  })
+})
+
+describe('H12 Startbedingung', () => {
+  it('behält vor dem Ausbau die bisherige Heute-Ansicht und zeigt den Keller auch am Schreibtisch', () => {
+    document.body.innerHTML = '<div id="app"></div>'
+    history.replaceState(null, '', '/')
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+    const stand = abstichStand(['vorlauf'], 5.3, true)
+    stand.chargen[0]!.phase = 'ERSTER_ABSTICH'
+    const root = document.querySelector<HTMLElement>('#app')!
+    new WeinbegleiterApp(root, stand, []).start()
+    expect(root.querySelector('.keller-seite')).toBeNull()
+    stand.chargen[0]!.phase = 'AUSBAU'
+    klicke(root.querySelector('[data-action="nav"][data-view="heute"]'))
+    expect(root.querySelector('.keller-seite')).not.toBeNull()
+    expect(root.querySelector('.desktop-heute')).toBeNull()
+  })
+
+  it('bezieht eine neue Dichtemessung in die Schwefelsperre derselben Speicherung ein', async () => {
+    document.body.innerHTML = '<div id="app"></div>'
+    history.replaceState(null, '', '/')
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1180 })
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+    const stand = abstichStand(['vorlauf'], 5.3, true)
+    stand.chargen[0]!.phase = 'AUSBAU'
+    const root = document.querySelector<HTMLElement>('#app')!
+    new WeinbegleiterApp(root, stand, []).start()
+    klicke(root.querySelector('.regal [data-action="keller-kontrolle"]'))
+    expect(root.querySelector<HTMLInputElement>('[name="zugabe-schwefeln-aktiv"]')?.disabled).toBe(false)
+    aendere(root.querySelector<HTMLInputElement>('[name="runde-oechsle"]')!, '5')
+    klicke(root.querySelector('[name="zugabe-schwefeln-aktiv"]'))
+    klicke(root.querySelector('#runde-form button[type="submit"]'))
+    await warteAufRendern()
+    expect(root.querySelector('#erfassen-fehler')?.textContent).toContain('Schwefel gesperrt')
+    expect(stand.ereignisse).toHaveLength(0)
+    expect(stand.messungen.some(m => m.wert === 5)).toBe(false)
+  })
+})

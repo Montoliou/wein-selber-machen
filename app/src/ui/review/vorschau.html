@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>H12 · lokale Review-Vorschau</title></head>
+<body><div id="app"></div><script type="module">
+import { erzeugeStartdaten } from '../../startdaten.ts'
+import { WeinbegleiterApp } from '../app.ts'
+import '../styles.css'
+// Ausschließlich synthetische Review-Daten; kein Start der Sync-/Sensor-Methoden.
+Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+const stand = erzeugeStartdaten()
+stand.sensor.aktiv = false
+stand.behaelter = Array.from({length: 6}, (_, i) => ({ id: `review-b${i + 1}`, name: `Ballon ${i + 1}`, bruttoLiter: i === 5 ? 3 : 5, material: 'Glas', verschluss: 'Gärröhrchen', regalPosition: i + 1 }))
+const tag = 864e5
+const zeit = n => new Date(Date.now() - n * tag).toISOString()
+stand.chargen = stand.behaelter.slice(0, 5).map((b, i) => ({ id: `review-c${i}`, jahrgang: 2026, name: `${i === 4 ? 'Presswein' : 'Vorlauf'} 2026 · ${b.name}`, los: `${i === 4 ? 'Presswein' : 'Vorlauf'} 2026`, typ: i === 4 ? 'presswein' : 'vorlauf', phase: 'AUSBAU', phaseSeit: zeit(7), startdatum: zeit(60), behaelterId: b.id, fuellLiter: 5.3, kopfraumLiter: 0, gesperrt: false, isoliert: false }))
+stand.messungen = stand.chargen.flatMap((c, i) => [
+ { id: `review-f${i}`, chargeId: c.id, zeit: zeit(7), typ: 'fuellstand', wert: null, text: 'im Hals' },
+ { id: `review-o${i}`, chargeId: c.id, zeit: zeit(7), typ: 'oberflaeche', wert: null, text: 'blank' },
+ { id: `review-g${i}`, chargeId: c.id, zeit: zeit(7), typ: 'geruch', wert: null, text: 'sauber / fruchtig' },
+ { id: `review-p${i}`, chargeId: c.id, zeit: zeit(7), typ: 'ph', wert: i === 4 ? 3.17 : 3.28 },
+])
+for (const i of [0, 4]) stand.messungen.push(
+ { id: `review-d${i}-1`, chargeId: `review-c${i}`, zeit: zeit(12), typ: 'oechsle', wert: -4, methode: 'spindel' },
+ { id: `review-d${i}-2`, chargeId: `review-c${i}`, zeit: zeit(9), typ: 'oechsle', wert: -4, methode: 'spindel' },
+)
+stand.ereignisse = stand.chargen.map((c, i) => ({ id: `review-s${i}`, chargeId: c.id, zeit: zeit(7), art: 'schwefeln', stoff: 'Kaliumpyrosulfit', mengeWert: i === 4 ? .132 : .16, mengeEinheit: 'g', begruendung: 'Stammlösung: 1 g in 100 ml Wasser.' }))
+stand.reminder = [{ id: 'review-r', faellig: zeit(-3), titel: 'Feinspindel besorgen', beschreibung: 'Vor dem Abfüllen die Dichte mit der Feinspindel prüfen.', erledigt: false, quelle: 'manuell' }]
+stand.klima = [19.9, 20.1, 21.1, 20].map((temperatur, i) => ({ id: `review-k${i}`, zeit: zeit(3 - i), temperatur, feuchte: 63, quelle: 'sensor' }))
+new WeinbegleiterApp(document.querySelector('#app'), stand, []).start()
+</script></body></html>

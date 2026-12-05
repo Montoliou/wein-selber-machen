@@ -109,3 +109,17 @@ Fotos bleiben gerätelokal. Sie liegen als Blobs in einem eigenen IndexedDB-Stor
 `Reminder` hat noch kein Feld, das einen Termin direkt mit einer Gefäßlieferung verknüpft. Die UI erkennt Liefertermine deshalb an Lieferwörtern in Titel oder Beschreibung und ordnet die Gefäße über `vorhandenAb <= Termindatum` zu. Eine spätere typisierte Verknüpfung würde diese Texterkennung ersetzen; dafür müsste das derzeit gesperrte Domänenmodell erweitert werden.
 
 H6 bis H10 bringen darüber hinaus keine offenen Punkte mit. Press-Füllplan, Abstich-Gate, Behälterauswahl und Stammlösung verwenden die vorhandenen Fachfunktionen. Fehlt der pH-Wert eines Loses, zeigt der Abstich bewusst keinen Schwefelvorschlag.
+
+## H12: Keller und Ausbau-Kontrolle
+
+Sobald ein aktives Gefäß im Ausbau oder einer anschließenden Prüfphase steht, zeigt „Heute“ das Kellerregal. Aktive Chargen vor dem ersten Abstich behalten darüber ihren Gärverlauf. Die Chargendetails bieten den bisherigen Verlauf weiterhin an.
+
+Das Regal verwendet `Behaelter.regalPosition`, danach den Gefäßnamen. Die Gefäßverwaltung unter „Mehr“ speichert und entfernt die optionale Position. Verfügbare leere Gefäße bleiben blass sichtbar. Jede belegte Regalposition öffnet die Runde beim zugehörigen Gefäß. Füllstand, Oberfläche und Geruch lassen sich über Tippflächen erfassen; die Dichte bleibt freiwillig. „Wasser drin“ und „nachgefüllt“ protokollieren den Zustand des Gärröhrchens als Kontrollereignis. Die vorhandene Rücknahme erfasst auch diese Ereignisse und Schwefelgaben samt Vorratsbuchung.
+
+Loskarten bündeln Füllvolumen, Gefäße und jüngste Messwerte. Für den Gärende-Status und die Schwefelsperre verwendet die UI `gaerendeGateFuerLos()`, entsprechend der seit H10 zulässigen stellvertretenden Messung eines Gefäßes. Eine neu eingegebene Dichte fließt vor der Speicherung ebenfalls in die Sperrprüfung ein. Die nächste Kontrolle ergibt sich ausschließlich aus dem jüngsten Messungs- oder Ereigniszeitpunkt des aktiven Loses plus `GRENZEN.kontrollintervallAusbauTage`. Fehlt ein Eintrag, bleibt die Fälligkeit unbekannt. Die App legt daraus keinen Kalendertermin und keinen zusätzlichen Reminder an.
+
+Die Schwefel-Kachel und der Abstich-Fluss erlauben die Eingabe tatsächlich gegebener Milliliter Stammlösung. Die App belegt mit `stammloesungMl()` vor, speichert weiterhin Gramm Kaliumpyrosulfit (1 g in 100 ml) und hält Vorschlag und gegebene Milliliter in der Begründung fest. Der freie SO₂ bleibt als ungemessen gekennzeichnet.
+
+Die Klimakarte verwendet den jüngsten gespeicherten Wert und die Spanne der letzten sieben Tage aus `stand.klima`. Zielband und Hinweis oberhalb 16 °C entsprechen dem abgenommenen Mockup; Ampel und Befunde stammen weiterhin ausschließlich aus der Domain.
+
+Review-Unterlagen: [PR-Entwurf mit offenen Punkten](src/ui/review/PR.md). Eine lokale Vorschau mit ausschließlich synthetischen Daten ist bei laufendem Vite unter `/src/ui/review/vorschau.html` erreichbar. Sie ruft weder Sync noch Sensor auf und gehört nicht zum Produktionsbuild.

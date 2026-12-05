@@ -1,14 +1,15 @@
-import type { Charge, EreignisArt, Messung, Phase, Reminder, Vorratsposten } from '../domain/typen'
+import type { Charge, EreignisArt, Phase, Reminder, Vorratsposten } from '../domain/typen'
 import {
   naehrsalzPlan,
   NAEHRSALZ_MAX_G_PRO_100L,
   NAEHRSALZ_PORTIONEN,
   oechsleAusSg,
-  schwefelDosierung,
+  stammloesungMl,
   zuckerFuerOechsle,
 } from '../domain/oenologie'
 import type { AppDatenstand } from '../speicher/modell'
 import { datumZeitFormat, formatiereZahl } from './format'
+import { juengsteLosMessung } from './keller'
 
 export type RundenZugabeArt = 'naehrsalz' | 'aufzuckern' | 'schwefeln' | 'sonstiges'
 
@@ -45,12 +46,6 @@ const VORRAT_ID_NACH_ART: Partial<Record<RundenZugabeArt, string>> = {
   naehrsalz: 'vorrat-naehrsalz',
   aufzuckern: 'vorrat-zucker',
   schwefeln: 'vorrat-kps',
-}
-
-function letzteMessung(stand: AppDatenstand, chargeId: string, typ: Messung['typ']): Messung | undefined {
-  return stand.messungen
-    .filter(messung => messung.chargeId === chargeId && messung.typ === typ)
-    .sort((a, b) => b.zeit.localeCompare(a.zeit))[0]
 }
 
 function letzteDichteInOechsle(stand: AppDatenstand, chargeId: string): number | undefined {
@@ -153,36 +148,15 @@ export function zugabeVorschlag(
 
   if (art === 'schwefeln') {
     const volumen = charge.fuellLiter ?? charge.erwarteteWeinLiter
-    const ph = letzteMessung(stand, charge.id, 'ph')?.wert ?? undefined
-    const frei = letzteMessung(stand, charge.id, 'so2_frei')?.wert ?? undefined
-    const fehlend: string[] = []
-    if (volumen === undefined) fehlend.push('das Volumen')
-    if (ph === undefined || ph === null) fehlend.push('der letzte pH-Wert')
-    if (frei === undefined || frei === null) fehlend.push('der letzte freie SO₂')
-    if (fehlend.length || volumen === undefined || ph == null || frei == null) {
-      const herkunft = fehlendeWerteHinweis(fehlend)
-      return {
-        art,
-        ereignisArt: 'schwefeln',
-        label: 'Kaliumpyrosulfit',
-        stoff: 'Kaliumpyrosulfit',
-        einheit: 'g',
-        menge: '',
-        herkunft,
-        begruendung: `Kaliumpyrosulfit ${kontext}. ${herkunft}`,
-      }
-    }
-    const ergebnis = schwefelDosierung(volumen, ph, frei)
-    const herkunft = `letzter pH ${formatiereZahl(ph, 2)} · letzter freier SO₂ ${formatiereZahl(frei, 1)} mg/L · ${formatiereZahl(volumen)} L`
+    const ph = juengsteLosMessung(stand, charge, ['ph'])?.wert
+    const ergebnis = volumen !== undefined && ph != null ? stammloesungMl(volumen, ph) : undefined
+    const herkunft = ergebnis
+      ? `1,00 g Kaliumpyrosulfit in 100 ml Wasser. ${ergebnis.formel} · Freier SO₂ ist nicht gemessen.`
+      : fehlendeWerteHinweis([...(volumen === undefined ? ['das Volumen'] : []), ...(ph == null ? ['der letzte pH-Wert'] : [])])
     return {
-      art,
-      ereignisArt: 'schwefeln',
-      label: 'Kaliumpyrosulfit',
-      stoff: 'Kaliumpyrosulfit',
-      einheit: 'g',
-      menge: formatiereZahl(ergebnis.kpsGramm.wert),
-      herkunft,
-      begruendung: `Kaliumpyrosulfit ${kontext}. Menge mit schwefelDosierung(${formatiereZahl(volumen)} L, pH ${formatiereZahl(ph, 2)}, freier SO₂ ${formatiereZahl(frei, 1)} mg/L) berechnet. Vorgeschlagen sind ${formatiereZahl(ergebnis.kpsGramm.wert)} g.`,
+      art, ereignisArt: 'schwefeln', label: 'Schwefel', stoff: 'Kaliumpyrosulfit', einheit: 'ml',
+      menge: ergebnis ? formatiereZahl(ergebnis.wert) : '', herkunft,
+      begruendung: `Kaliumpyrosulfit ${kontext}. ${herkunft}`,
     }
   }
 

@@ -1011,3 +1011,30 @@ vorgelegt. Der Presswein-Ballon bekommt den Aufkleber 7. Zum Schluss der Bottich
 einen Ballon halb voll zu lassen. Vorteil: weniger Gefäße, weniger Reinigung, weniger Luftkontakt.
 Stammlösung 2 g auf 200 ml (10 mg/ml) bestätigt. Bedarf rund 85 ml für den Wein plus die
 Gärröhrchen.
+
+### Zweiter Abstich erledigt (05.12.)
+
+**Ablauf:** Ballon 1–4 in einen 20-L-Bottich gezogen, 52 ml Stammlösung (10 mg/ml) vorgelegt,
+geschätzt 4 × 4,5 L ≈ 18 L, also rund 29 mg/L. Ballon 5 direkt in den gespülten Ballon 1 (15 ml
+vorgelegt), aus dem Bottich bis unter den Stopfen aufgefüllt. Presswein direkt in den gespülten
+Ballon 2 (15 ml vorgelegt), mit 0,5 L Rotwein aufgefüllt und auf **„7"** umbeschriftet. Bottich
+zurück in Ballon 3, 4 und 5, Rest (Füllhöhe 4,5 cm bei 28 cm Durchmesser, rund 2,5 L klar) in den
+3-L-Ballon 6, mit knapp 0,5 L Rotwein aufgefüllt. Abgezogen mit dem Schlauch von oben, nicht
+über den Hahn (Feintrub am Boden, Luftaufnahme). Eine Bügelflasche Jungwein ging an den Spender
+der Trauben.
+
+**Auffüllwein:** „Bon Soir Rouge", Vin de France, trocken, 12,5 % vol, laut Nährwertseite
+0,6 g Zucker je 100 ml. Regel festgelegt: höchstens 0,5 L je Ballon, damit bleibt der Restzucker
+unter 1 g/L. **Ballon 6 enthält rund ein Sechstel Kaufwein** und ist kein reiner Vorlauf mehr;
+beim Verkosten vor dem Abfüllen getrennt beurteilen.
+
+**Stand im Regal** ([Foto](fotos/2026-12-05-regal-nach-abstich.jpg)): Vorlauf in Ballon 1 (ehemals
+5), 3, 4, 5 und 6; Presswein in Ballon 7 (Glas des ehemaligen Ballons 2); der alte Presswein-Ballon
+ist gespült und leer. Alle bis in den Hals gefüllt, Gärröhrchen mit Stammlösung und Wasser 1 : 1.
+Kellersensor liegt beim Regal. Wein klar, Presswein dunkler und trüber.
+
+**Rest der Stammlösung** beschriftet aufbewahrt, nur noch für Gärröhrchen und Gerätespülung.
+Zum Schwefeln vor dem Abfüllen frisch ansetzen.
+
+**Nächste Schritte:** Kontrolle in 14 Tagen (Pegel, Oberfläche, Geruch); bei sinkendem Pegel
+nachfüllen. Feinspindel bestellen (vor dem Abfüllen nötig). Jahrgang in der App nachtragen.

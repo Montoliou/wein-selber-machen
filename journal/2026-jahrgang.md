@@ -970,7 +970,17 @@ höher füllen (bis 1–2 cm unter den Stopfen statt „im Hals") und bei jeder 
 sobald der Pegel sinkt; im Winter fällt die Kellertemperatur weiter.
 
 **Ballon 4 und 5 (05.12.):** wenig Kahm, Flocken rieseln ab ([4](fotos/2026-12-05-ballon4.png),
-[5](fotos/2026-12-05-ballon5.png)). **Ein großer Ballon, von Andi „6" genannt**, zeigt einen
+[5 von oben](fotos/2026-12-05-ballon5.png), [5 seitlich](fotos/2026-12-05-ballon5-seite.jpg)).
+Andi: „Bei 4 und 5 ist es weniger und rieselt." Ballon 5 im Detail: Pegel im Hals, also höher
+als bei Ballon 2 (Schulter). Am Glasrand über der Oberfläche einzelne weiße Pünktchen, auf der
+Fläche keine geschlossene Haut, im Wein schweben feine helle Teilchen, abgelöste Kahm-Stückchen,
+die absinken. Das Rieseln ist unbedenklich, solange die Teilchen weiß und weich sind und der Wein
+sauber riecht; glasklare, harte Körnchen wären Weinstein (Keller 15 °C), ebenfalls harmlos.
+Ballon 5 läuft im Abstich als erster: Schlauch von unten ansetzen, Oberschicht und letzten Rest
+im Ballon lassen. Das Seitenfoto entstand offenbar in der Küche; wurde der Ballon dafür getragen,
+ist der Trub aufgewirbelt, also vor dem Abziehen ein paar Stunden ruhig stehen lassen.
+
+**Ein großer Ballon, von Andi „6" genannt**, zeigt einen
 dicken braun-weißen Ring an der Oberfläche, Pegel an der Schulter
 ([Foto](fotos/2026-12-05-ballon-6-oder-7.png)). Laut Stand vom 26.09. ist Ballon 6 der leere
 3-L-Ballon; vermutlich ist es Ballon 7 (Presswein) — Rückfrage gestellt. Reihenfolge beim
@@ -983,15 +993,3 @@ beige, runzlige Haut, Ring am Rand, größter Kopfraum, Wein trüb rotbraun. Ent
 Geruch: sauber → unter der Haut abziehen, schwefeln (2,5 ml/L), auffüllen; Essig oder Nagellack →
 nicht retten, nicht verschneiden, Kochwein. Er wird als Letzter abgezogen, danach Schlauch und
 Bottich heiß reinigen.
-
-**Befund Ballon 5 (05.12., nachgereicht von Andi):** „Bei der 5 ist es weniger und rieselt."
-([Foto seitlich](fotos/2026-12-05-ballon5-seite.jpg)). Pegel im Hals, also höher als bei
-Ballon 2 (dort an der Schulter). Am Glasrand über der Oberfläche einzelne weiße Pünktchen,
-auf der Fläche keine geschlossene Haut. Im Wein schweben feine helle Teilchen; gedeutet als
-abgelöste Kahm-Stückchen, die absinken. **Bewertung:** weniger Kahm als bei Ballon 2 und 3.
-Das Rieseln ist unbedenklich, solange die Teilchen weiß und weich sind und der Wein sauber
-riecht. Glasklare, harte Körnchen wären Weinstein (Keller 15 °C), ebenfalls harmlos.
-**Maßnahme:** Ballon 5 läuft im zweiten Abstich (05./06.12.) als erster mit. Schlauch von
-unten ansetzen, die Oberschicht samt letztem Rest im Ballon lassen.
-Auf dem Foto steht der Ballon offenbar nicht im Keller, sondern in der Küche. Wurde er dafür
-getragen, ist der Trub aufgewirbelt; vor dem Abziehen ein paar Stunden ruhig stehen lassen.

@@ -21,7 +21,7 @@ import {
   type WikiSeite,
 } from '../domain/typen'
 import { alkoholPotenzial, naehrsalzPlan, NAEHRSALZ_MAX_G_PRO_100L, NAEHRSALZ_PORTIONEN, oechsleAusSg, sgAusOechsle, schwefelDosierung, stammloesungMl, zuckerFuerOechsle } from '../domain/oenologie'
-import { abstichGate, ampelFuerCharge, behaelterVerfuegbar, befundeFuerCharge, fuellplan, gateFuerPhase, GRENZEN, istAusbaugefaess, pressGate, vermischungErlaubt } from '../domain/regeln'
+import { abstichGate, ampelFuerCharge, behaelterVerfuegbar, befundeFuerCharge, fuellplan, gaerendeGateFuerLos, gateFuerPhase, GRENZEN, istAusbaugefaess, pressGate, vermischungErlaubt } from '../domain/regeln'
 import { kalenderAlsIcs, reminderAlsIcs } from '../ics'
 import { alsKlimapunkt, ladeSensorverlauf, ladeSensorwert, pruefeSensorKonfiguration, type SensorVerlaufPunkt } from '../sensor'
 import { ersetzeFotos, speichereDatenstand, speichereFoto } from '../speicher/indexeddb'
@@ -43,6 +43,7 @@ import { alsCsv, alsMarkdown, alsSicherung, baueZip, fotoAusSicherung, istSicher
 import { dateiname, datetimeLocalWert, datumFormat, datumZeitFormat, formatiereZahl, html, id, isoAusDatetimeLocal, kurzDatumFormat, parseDeZahl, zahlFormat } from './format'
 import { icon } from './icons'
 import { layoutKlasse, type LayoutKlasse } from './layout'
+import { istKellerCharge, letzteSchwefelung, losChargen, regalSortierung, renderKeller, schwefelMlText } from './keller'
 import {
   faelligeZugabeReminder,
   globalerReminderIstFuerAlleChargenErfasst,
@@ -88,6 +89,7 @@ interface RundenZugabeEntwurf {
 interface RundenEntwurf {
   messwerte: Partial<Record<MessTyp, MessEntwurf>>
   untergestossen: boolean
+  gaerroehrchen?: string
   zugaben: Partial<Record<RundenZugabeArt, RundenZugabeEntwurf>>
 }
 
@@ -122,11 +124,11 @@ const RUNDEN_PRIMAER: Partial<Record<Phase, MessTyp[]>> = {
   PRESS_GATE: ['temperatur', 'oechsle', 'geruch', 'gaeraktivitaet'],
   NACHGAERUNG: ['temperatur', 'oechsle', 'geruch', 'gaeraktivitaet'],
   GAERENDE_GATE: ['temperatur', 'oechsle', 'geruch', 'gaeraktivitaet'],
-  ERSTER_ABSTICH: ['oberflaeche', 'geruch', 'kopfraum', 'volumen'],
-  AUSBAU: ['oberflaeche', 'geruch', 'kopfraum', 'volumen'],
-  STABILITAETS_GATE: ['oberflaeche', 'geruch', 'kopfraum', 'volumen'],
-  SUESSE_GATE: ['oberflaeche', 'geruch', 'kopfraum', 'volumen'],
-  ABFUELL_GATE: ['oberflaeche', 'geruch', 'kopfraum', 'volumen'],
+  ERSTER_ABSTICH: ['fuellstand', 'oberflaeche', 'geruch', 'oechsle'],
+  AUSBAU: ['fuellstand', 'oberflaeche', 'geruch', 'oechsle'],
+  STABILITAETS_GATE: ['fuellstand', 'oberflaeche', 'geruch', 'oechsle'],
+  SUESSE_GATE: ['fuellstand', 'oberflaeche', 'geruch', 'oechsle'],
+  ABFUELL_GATE: ['fuellstand', 'oberflaeche', 'geruch', 'oechsle'],
 }
 const ZUGABE_ARTEN: EreignisArt[] = ['schwefeln', 'aufzuckern', 'naehrsalz', 'hefe', 'suessen', 'stabilisieren']
 const VOLUMEN_EREIGNIS_ARTEN: EreignisArt[] = ['pressen', 'abstich', 'umfuellen', 'auffuellen']
@@ -401,8 +403,9 @@ export class WeinbegleiterApp {
     this.root.dataset.layout = this.layout
     this.root.dataset.ansicht = this.ui.ansicht
     const istRunde = this.ui.ansicht === 'runde'
+    const kellerHeute = this.ui.ansicht === 'heute' && this.aktiveChargen().some(c => istKellerCharge(c) && c.phase !== 'ERSTER_ABSTICH')
     const inhalt = this.layout === 'schreibtisch' && !istRunde
-      ? `<a class="skip-link" href="#hauptinhalt">Zum Inhalt</a><div class="desktop-shell ${this.ui.ansicht === 'heute' ? 'desktop-heute' : ''}">${this.renderDesktopSidebar()}<main id="hauptinhalt" class="desktop-mitte" tabindex="-1">${this.ui.ansicht === 'heute' ? this.renderDesktopMitte() : this.renderSeite()}</main>${this.ui.ansicht === 'heute' ? this.renderDesktopDetail() : ''}</div>`
+      ? `<a class="skip-link" href="#hauptinhalt">Zum Inhalt</a><div class="desktop-shell ${this.ui.ansicht === 'heute' && !kellerHeute ? 'desktop-heute' : ''}">${this.renderDesktopSidebar()}<main id="hauptinhalt" class="desktop-mitte" tabindex="-1">${this.ui.ansicht === 'heute' && !kellerHeute ? this.renderDesktopMitte() : this.renderSeite()}</main>${this.ui.ansicht === 'heute' && !kellerHeute ? this.renderDesktopDetail() : ''}</div>`
       : `${istRunde ? '' : this.renderHeader()}<main id="hauptinhalt" class="${istRunde ? 'runden-main' : ''}" tabindex="-1">${this.renderSeite()}</main>${istRunde ? '' : this.renderNavigation()}`
     this.root.innerHTML = `${inhalt}${this.renderDialoge()}${this.renderUpdateHinweis()}${this.renderStatus()}`
     if (this.ui.ansicht === 'rechner') this.aktualisiereRechner()
@@ -465,6 +468,10 @@ export class WeinbegleiterApp {
   }
 
   private renderHeute(): string {
+    if (this.aktiveChargen().some(c => istKellerCharge(c) && c.phase !== 'ERSTER_ABSTICH')) {
+      const gaerende = this.aktiveChargen().filter(c => PHASEN_REIHE.indexOf(c.phase) < PHASEN_REIHE.indexOf('ERSTER_ABSTICH'))
+      return `${gaerende.length ? `<section class="seite keller-gaerung">${this.renderGaerkurve(gaerende, 'Gärverlauf der aktiven Gärung')}<div class="karte chargenliste">${gaerende.map(c => this.renderChargenZeile(c)).join('')}</div></section>` : ''}${renderKeller(this.stand, m => this.messwertText(m))}`
+    }
     const offeneReminder = this.stand.reminder.filter(reminder => !reminder.erledigt).sort((a, b) => a.faellig.localeCompare(b.faellig))
     const faelligeReminder = offeneReminder.filter(reminder => new Date(reminder.faellig).getTime() <= Date.now())
     const naechster = offeneReminder[0]
@@ -706,7 +713,11 @@ export class WeinbegleiterApp {
   }
 
   private bereiteRundeVor(startChargeId?: string): void {
-    const ids = this.aktiveChargen().map(charge => charge.id)
+    const ids = this.aktiveChargen().sort((a, b) => {
+      const ba = this.stand.behaelter.find(e => e.id === a.behaelterId)
+      const bb = this.stand.behaelter.find(e => e.id === b.behaelterId)
+      return ba && bb ? regalSortierung(ba, bb) : a.name.localeCompare(b.name, 'de')
+    }).map(charge => charge.id)
     const index = startChargeId ? ids.indexOf(startChargeId) : -1
     this.ui.ansicht = 'runde'
     this.ui.rundenChargeIds = ids
@@ -770,12 +781,16 @@ export class WeinbegleiterApp {
     const entwurf = this.rundenEntwurf(charge.id)
     const naechste = this.stand.chargen.find(eintrag => eintrag.id === this.ui.rundenChargeIds[this.ui.rundenIndex + 1])
     const nichtAbgeglichen = navigator.onLine === false || this.syncFehler
-    return `<section class="runde-screen" aria-labelledby="runde-titel"><header class="runde-kopf"><label class="runden-zeit" for="runden-zeit"><strong id="runde-titel">Runde</strong><input id="runden-zeit" type="datetime-local" value="${html(this.ui.rundenZeit)}" data-action="runden-zeit" aria-label="Zeitpunkt der gesamten Runde" ${this.ui.rundenErgebnisse.length ? 'disabled title="Nach der ersten Speicherung gilt dieser Zeitpunkt für die gesamte Runde."' : ''}></label><div class="runden-punkte" aria-label="Gefäß ${this.ui.rundenIndex + 1} von ${this.ui.rundenChargeIds.length}">${this.ui.rundenChargeIds.map((chargeId, index) => `<i class="${this.ui.rundenErgebnisse.some(ergebnis => ergebnis.chargeId === chargeId) ? 'ok' : ''} ${index === this.ui.rundenIndex ? 'aktiv' : ''}"></i>`).join('')}</div><span class="runden-abgleich ${nichtAbgeglichen ? 'offen' : ''}"><i></i>${this.syncLaeuft ? 'Abgleich läuft' : nichtAbgeglichen ? 'Nicht abgeglichen' : 'Lokal bereit'}</span><button class="runde-abbrechen" type="button" data-action="runde-abbrechen">Abbrechen</button></header><div class="runde-inhalt" data-runde-wischbereich>
+    return `<section class="runde-screen ${istKellerCharge(charge) ? 'ausbau-kontrolle' : ''}" aria-labelledby="runde-titel"><header class="runde-kopf"><label class="runden-zeit" for="runden-zeit"><strong id="runde-titel">${istKellerCharge(charge) ? 'Ausbau-Kontrolle' : 'Runde'}</strong><input id="runden-zeit" type="datetime-local" value="${html(this.ui.rundenZeit)}" data-action="runden-zeit" aria-label="Zeitpunkt der gesamten Runde" ${this.ui.rundenErgebnisse.length ? 'disabled title="Nach der ersten Speicherung gilt dieser Zeitpunkt für die gesamte Runde."' : ''}></label><div class="runden-punkte" aria-label="Gefäß ${this.ui.rundenIndex + 1} von ${this.ui.rundenChargeIds.length}">${this.ui.rundenChargeIds.map((chargeId, index) => `<i class="${this.ui.rundenErgebnisse.some(ergebnis => ergebnis.chargeId === chargeId) ? 'ok' : ''} ${index === this.ui.rundenIndex ? 'aktiv' : ''}"></i>`).join('')}</div><span class="runden-abgleich ${nichtAbgeglichen ? 'offen' : ''}"><i></i>${this.syncLaeuft ? 'Abgleich läuft' : nichtAbgeglichen ? 'Nicht abgeglichen' : 'Lokal bereit'}</span><button class="runde-abbrechen" type="button" data-action="runde-abbrechen">Abbrechen</button></header><div class="runde-inhalt" data-runde-wischbereich>
       <button class="runde-pfeil runde-pfeil-links" type="button" data-action="runde-wechsel" data-richtung="-1" aria-label="Vorheriges Gefäß" ${this.ui.rundenIndex === 0 ? 'disabled' : ''}>‹</button>
-      <div class="runde-links"><div class="runde-gefaess"><div class="runde-nummer">${this.ui.rundenIndex + 1}<span>von ${this.ui.rundenChargeIds.length}</span></div><h1>${html(charge.name)}</h1><p>${this.chargeMengeText(charge)} · ${charge.erwarteteWeinLiter === undefined ? 'Ausbeute offen' : `${formatiereZahl(charge.erwarteteWeinLiter)} L erwartet`} · ${html(PHASEN_LABEL[charge.phase])}</p>${this.renderAmpel(ampel)}</div>${this.renderRundenZuletzt(charge, primaer)}<p class="wisch-hinweis">Wischen oder Pfeile wechseln das Gefäß. Ein Feld reagiert erst bei einer deutlichen Wischstrecke.</p></div>
-      <div class="runde-rechts">${gespeichert ? this.renderRundenBefund(charge, gespeichert, naechste) : `<form id="runde-form"><div class="runden-felder">${primaer.map(definition => this.renderRundenFeld(charge, definition, entwurf)).join('')}</div><details class="runden-weitere"><summary><span aria-hidden="true">›</span>Weitere Messgrößen</summary><div class="runden-felder">${weitere.map(definition => this.renderRundenFeld(charge, definition, entwurf)).join('')}</div></details>${this.renderRundenZugaben(charge, entwurf)}${['AKTIVE_GAERUNG', 'PRESS_GATE'].includes(charge.phase) && charge.typ === 'maische' ? `<label class="unterstossen"><input type="checkbox" name="untergestossen" data-runde-untergestossen ${entwurf.untergestossen ? 'checked' : ''}><span>Untergestoßen</span><small>legt ein Ereignis mit dem Rundenzeitpunkt an</small></label>` : ''}<div id="erfassen-fehler" role="alert"></div><button class="btn btn-haupt runde-speichern" type="submit">Ausgefüllte Werte speichern</button><p class="hint">Leere und nicht markierte Felder erzeugen keinen Datensatz. Alle Eingaben verwenden den Zeitpunkt oben.</p></form>`}</div>
+      <div class="runde-links"><div class="runde-gefaess"><div class="runde-nummer">${html(istKellerCharge(charge) ? this.stand.behaelter.find(b => b.id === charge.behaelterId)?.name.match(/\d+/)?.[0] ?? this.ui.rundenIndex + 1 : this.ui.rundenIndex + 1)}<span>von ${this.ui.rundenChargeIds.length}</span></div><h1>${html(charge.name)}</h1><p>${this.chargeMengeText(charge)} · ${charge.erwarteteWeinLiter === undefined ? 'Ausbeute offen' : `${formatiereZahl(charge.erwarteteWeinLiter)} L erwartet`} · ${html(PHASEN_LABEL[charge.phase])}</p>${this.renderAmpel(ampel)}</div>${this.renderRundenZuletzt(charge, primaer)}<p class="wisch-hinweis">Wischen oder Pfeile wechseln das Gefäß. Ein Feld reagiert erst bei einer deutlichen Wischstrecke.</p></div>
+      <div class="runde-rechts">${gespeichert ? this.renderRundenBefund(charge, gespeichert, naechste) : `<form id="runde-form"><div class="runden-felder">${primaer.filter(d => !istKellerCharge(charge) || d.typ !== 'oechsle').map(definition => this.renderRundenFeld(charge, definition, entwurf)).join('')}${istKellerCharge(charge) ? this.renderGaerroehrchen(entwurf) + this.renderRundenFeld(charge, MESS_DEFINITIONEN.find(d => d.typ === 'oechsle')!, entwurf) : ''}</div><details class="runden-weitere"><summary><span aria-hidden="true">›</span>Weitere Messgrößen</summary><div class="runden-felder">${weitere.map(definition => this.renderRundenFeld(charge, definition, entwurf)).join('')}</div></details>${this.renderRundenZugaben(charge, entwurf)}${['AKTIVE_GAERUNG', 'PRESS_GATE'].includes(charge.phase) && charge.typ === 'maische' ? `<label class="unterstossen"><input type="checkbox" name="untergestossen" data-runde-untergestossen ${entwurf.untergestossen ? 'checked' : ''}><span>Untergestoßen</span><small>legt ein Ereignis mit dem Rundenzeitpunkt an</small></label>` : ''}<div id="erfassen-fehler" role="alert"></div><button class="btn btn-haupt runde-speichern" type="submit">Ausgefüllte Werte speichern</button><p class="hint">Leere und nicht markierte Felder erzeugen keinen Datensatz. Alle Eingaben verwenden den Zeitpunkt oben.</p></form>`}</div>
       <button class="runde-pfeil runde-pfeil-rechts" type="button" data-action="runde-wechsel" data-richtung="1" aria-label="Nächstes Gefäß" ${this.ui.rundenIndex >= this.ui.rundenChargeIds.length - 1 ? 'disabled' : ''}>›</button>
     </div></section>`
+  }
+
+  private renderGaerroehrchen(entwurf: RundenEntwurf): string {
+    return `<div class="runden-feld"><div class="runden-feld-label"><strong>Gärröhrchen</strong></div><input type="hidden" name="gaerroehrchen" value="${html(entwurf.gaerroehrchen ?? '')}"><div class="kontroll-auswahl" role="group" aria-label="Gärröhrchen">${['Wasser drin', 'nachgefüllt'].map(wert => `<button type="button" data-action="kontroll-roehrchen" data-wert="${wert}" aria-pressed="${entwurf.gaerroehrchen === wert}">${wert}</button>`).join('')}</div></div>`
   }
 
   private renderRundenFeld(charge: Charge, definition: MessDefinition, entwurf: RundenEntwurf): string {
@@ -785,8 +800,10 @@ export class WeinbegleiterApp {
       ? `<div class="runden-eingabeblock"><input id="${html(feldId)}" name="runde-${definition.typ}" data-runde-eingabe data-skalen-wert data-mess-typ="${definition.typ}" inputmode="decimal" value="${html(wert.eingabe)}" ${wert.unterSkala ? 'disabled' : ''}><span>${html(definition.einheit)}</span></div>`
       : `<select id="${html(feldId)}" name="runde-${definition.typ}" data-runde-eingabe data-mess-typ="${definition.typ}"><option value="">Nicht erfasst</option>${(definition.optionen ?? []).map(option => `<option value="${html(option)}" ${option === wert.eingabe ? 'selected' : ''}>${html(option)}</option>`).join('')}</select>`
     const methode = DICHTE_TYPEN.includes(definition.typ) ? `<label class="runden-methode" for="runde-methode-${definition.typ}"><span>Messmethode</span><select id="runde-methode-${definition.typ}" name="methode-${definition.typ}" data-runde-methode data-mess-typ="${definition.typ}"><option value="spindel" ${wert.methode === 'spindel' ? 'selected' : ''}>Spindel</option><option value="refraktometer" ${wert.methode === 'refraktometer' ? 'selected' : ''}>Refraktometer</option><option value="sonstige" ${wert.methode === 'sonstige' ? 'selected' : ''}>Sonstige</option></select></label>` : ''
-    const label = definition.typ === 'volumen' ? 'Füllstand' : definition.label
-    return `<div class="runden-feld" data-mess-block data-mess-typ="${definition.typ}"><div class="runden-feld-label"><label for="${html(feldId)}">${html(label)}</label>${definition.hinweis ? `<small>${html(definition.hinweis)}</small>` : ''}</div>${feld}${this.renderUnterSkala(definition.typ, feldId, wert)}${methode}</div>`
+    const auswahl = istKellerCharge(charge) && definition.art === 'auswahl'
+      ? `<div class="kontroll-auswahl" role="group" aria-label="${html(definition.label)}">${(definition.optionen ?? []).map(option => `<button type="button" data-action="kontroll-wahl" data-typ="${definition.typ}" data-wert="${html(option)}" aria-pressed="${wert.eingabe === option}">${html(option)}</button>`).join('')}</div>` : ''
+    const label = definition.typ === 'volumen' ? 'Füllstand' : definition.typ === 'oechsle' && istKellerCharge(charge) ? 'Dichte · freiwillig' : definition.label
+    return `<div class="runden-feld" data-mess-block data-mess-typ="${definition.typ}"><div class="runden-feld-label"><label for="${html(feldId)}">${html(label)}</label>${definition.hinweis ? `<small>${html(definition.hinweis)}</small>` : ''}</div>${auswahl ? `<div hidden>${feld}</div>${auswahl}` : feld}${this.renderUnterSkala(definition.typ, feldId, wert)}${methode}</div>`
   }
 
   private renderUnterSkala(typ: MessTyp, prefix: string, entwurf: MessEntwurf): string {
@@ -814,14 +831,16 @@ export class WeinbegleiterApp {
         begruendung: vorschlag.begruendung,
         begruendungAutomatisch: true,
       }
-      return this.renderRundenZugabe(charge, vorschlag, zugabe)
+      const kachel = this.renderRundenZugabe(charge, vorschlag, zugabe)
+      return istKellerCharge(charge) && art === 'sonstiges'
+        ? `<details class="runden-sonstige"><summary>Sonstige Zugabe</summary>${kachel}</details>` : kachel
     }).join('')
     return `<section class="runden-zugaben" aria-labelledby="runden-zugaben-titel"><div class="runden-zugaben-kopf"><h2 id="runden-zugaben-titel">Zugaben</h2><span>Nur „Zugegeben“ wird protokolliert</span></div>${erinnerungsZeilen}<div class="runden-zugabe-liste">${zeilen}</div></section>`
   }
 
   private renderRundenZugabe(charge: Charge, vorschlag: ReturnType<typeof zugabeVorschlag>, zugabe: RundenZugabeEntwurf): string {
     const menge = parseDeZahl(zugabe.menge)
-    const vorrat = passendeVorratsZuordnung(this.stand, vorschlag.art, zugabe.stoff, zugabe.einheit, menge ?? undefined)
+    const vorrat = passendeVorratsZuordnung(this.stand, vorschlag.art, zugabe.stoff, vorschlag.art === 'schwefeln' ? 'g' : zugabe.einheit, menge == null ? undefined : vorschlag.art === 'schwefeln' ? menge / 100 : menge)
     const gesamtNachEingabe = (vorschlag.bisherGesamt ?? 0) + (menge ?? 0)
     const maxErreicht = vorschlag.gesamtMax !== undefined && gesamtNachEingabe >= vorschlag.gesamtMax
     const feldId = `runden-zugabe-${vorschlag.art}`
@@ -831,16 +850,14 @@ export class WeinbegleiterApp {
     const einheit = vorschlag.art === 'sonstiges'
       ? `<select name="zugabe-${vorschlag.art}-einheit" data-runde-zugabe-einheit aria-label="Einheit für sonstige Zugabe">${['g', 'kg', 'ml', 'L', 'Beutel'].map(option => `<option value="${option}" ${option === zugabe.einheit ? 'selected' : ''}>${option}</option>`).join('')}</select>`
       : `<span>${html(zugabe.einheit)}</span>`
-    const volumen = charge.fuellLiter ?? charge.erwarteteWeinLiter
-    const ph = this.letzteMessung(charge.id, 'ph')?.wert
-    const stammloesung = vorschlag.art === 'schwefeln' && volumen !== undefined && ph !== null && ph !== undefined
-      ? stammloesungMl(volumen, ph)
-      : null
-    const stammloesungText = stammloesung
-      ? `<div class="runden-stammloesung"><strong>${formatiereZahl(stammloesung.wert, 1)} ml Stammlösung</strong><span>zuerst abmessen · 1,00 g Kaliumpyrosulfit in 100 ml Wasser</span></div>`
+    const gate = vorschlag.art === 'schwefeln' ? gaerendeGateFuerLos(this.stand, losChargen(this.stand, charge)) : undefined
+    const gesperrt = gate && !gate.freigegeben
+    const letzte = vorschlag.art === 'schwefeln' ? letzteSchwefelung(this.stand, [charge.id]) : undefined
+    const stammloesungText = vorschlag.art === 'schwefeln'
+      ? `<div class="runden-stammloesung"><strong>Schwefel · ${html(vorschlag.menge || '–')} ml Stammlösung</strong><span>Vorschlag ${html(vorschlag.menge || '–')} ml · 1,00 g Kaliumpyrosulfit in 100 ml Wasser</span>${letzte ? `<span>Zuletzt ${datumFormat.format(new Date(letzte.zeit))} · ${html(schwefelMlText(letzte))}</span>` : ''}${gesperrt ? `<div class="warnbox" id="schwefel-sperre">Gärende nicht bestätigt. ${html(gate.checks.filter(c => c.erfuellt !== true).map(c => c.begruendung).join(' '))}</div>` : ''}</div>`
       : ''
     return `<article class="runden-zugabe ${zugabe.aktiv ? 'aktiv' : ''}" data-runde-zugabe data-zugabe-art="${vorschlag.art}"${vorschlag.gesamtMax === undefined ? '' : ` data-zugabe-max="${vorschlag.gesamtMax}" data-zugabe-bisher="${vorschlag.bisherGesamt ?? 0}"`}>
-      <label class="runden-zugabe-aktiv"><input type="checkbox" name="zugabe-${vorschlag.art}-aktiv" data-runde-zugabe-aktiv ${zugabe.aktiv ? 'checked' : ''}><span>Zugegeben</span></label>
+      <label class="runden-zugabe-aktiv"><input type="checkbox" name="zugabe-${vorschlag.art}-aktiv" data-runde-zugabe-aktiv ${gesperrt ? 'disabled aria-describedby="schwefel-sperre"' : ''} ${zugabe.aktiv ? 'checked' : ''}><span>Zugegeben</span></label>
       <div class="runden-zugabe-inhalt">${stammloesungText}${stoffFeld}<div class="runden-zugabe-menge"><label for="${feldId}">Menge</label><div><input id="${feldId}" name="zugabe-${vorschlag.art}-menge" data-runde-zugabe-menge inputmode="decimal" value="${html(zugabe.menge)}">${einheit}</div></div><p class="runden-zugabe-herkunft">${html(vorschlag.herkunft)}</p><p class="runden-zugabe-vorrat ${vorrat.warnung ? 'warnung' : ''}" data-runde-zugabe-vorrat>${html(vorrat.hinweis)}</p><div class="warnbox runden-zugabe-max" data-runde-zugabe-maxwarnung ${maxErreicht ? '' : 'hidden'}>Die erfasste Gesamtmenge erreicht oder überschreitet die Höchstmenge aus naehrsalzPlan(). Die Zugabe bleibt möglich; R-NAEHRSALZ-MAX bleibt unverändert die Regelquelle.</div><details class="runden-zugabe-begruendung"><summary>Begründung ansehen oder ändern</summary><textarea name="zugabe-${vorschlag.art}-begruendung" data-runde-zugabe-begruendung aria-label="Begründung für ${html(vorschlag.label)}">${html(zugabe.begruendung)}</textarea></details></div>
     </article>`
   }
@@ -857,7 +874,10 @@ export class WeinbegleiterApp {
         : ''
       return `<div><span>${html(definition.typ === 'volumen' ? 'Füllstand' : definition.label)}</span><strong>${anzeige}${trend}</strong></div>`
     }).join('')
-    return `<section class="runden-zuletzt"><h2>Zuletzt · ${letzteZeit ? datumZeitFormat.format(new Date(letzteZeit)) : 'noch nie'}</h2>${zeilen}</section>`
+    const schwefel = letzteSchwefelung(this.stand, [charge.id])
+    const roehrchen = this.stand.ereignisse.filter(e => e.chargeId === charge.id && e.art === 'kontrolle' && e.stoff === 'Gärröhrchen').sort((a, b) => b.zeit.localeCompare(a.zeit))[0]
+    const zusatz = istKellerCharge(charge) ? `<div><span>Gärröhrchen</span><strong>${roehrchen ? html(roehrchen.begruendung) : '–'}</strong></div><div><span>Schwefel</span><strong>${schwefel ? `${html(schwefelMlText(schwefel))} · ${datumFormat.format(new Date(schwefel.zeit))}` : 'offen'}</strong></div>` : ''
+    return `<section class="runden-zuletzt"><h2>Zuletzt · ${letzteZeit ? datumZeitFormat.format(new Date(letzteZeit)) : 'noch nie'}</h2>${zeilen}${zusatz}</section>`
   }
 
   private renderRundenBefund(charge: Charge, gespeichert: RundenSpeicherung, naechste: Charge | undefined): string {
@@ -1452,7 +1472,7 @@ export class WeinbegleiterApp {
     const chargen = this.abstichQuellen(los)
     const ph = this.juengsterPhFuerLos(los)
     const vorschlaege = ph === null ? [] : chargen.filter(charge => charge.fuellLiter !== undefined).map(charge => ({ charge, ergebnis: stammloesungMl(charge.fuellLiter!, ph) }))
-    return `<section class="seite abstich-fluss" aria-labelledby="schwefel-titel"><span class="gate-schritt">Abstich gespeichert · danach schwefeln</span><h1 class="seiten-titel" id="schwefel-titel">${html(los)}</h1><div class="karte schwefel-anleitung"><strong>Stammlösung ansetzen</strong><span>1,00 g Kaliumpyrosulfit in 100 ml Wasser</span></div>${ph === null ? '<div class="warnbox"><strong>pH fehlt.</strong> Ohne pH gibt die App keinen Schwefelvorschlag aus.</div>' : `<form id="abstich-schwefel-form"><div class="schwefel-liste">${vorschlaege.map(({ charge, ergebnis }) => `<article class="karte schwefel-gefaess"><div><strong>${html(this.stand.behaelter.find(behaelter => behaelter.id === charge.behaelterId)?.name ?? charge.name)}</strong><span>${formatiereZahl(charge.fuellLiter!, 2)} L · pH ${formatiereZahl(ph, 2)}</span></div><div class="schwefel-menge"><strong>${formatiereZahl(ergebnis.wert, 1)} ml</strong><span>${formatiereZahl(ergebnis.wert * 0.01, 3)} g Kaliumpyrosulfit</span></div><small>${this.fachtext(ergebnis.formel)}</small></article>`).join('')}</div><label for="abstich-schwefel-zeit">Zeitpunkt der Schwefelung</label><input id="abstich-schwefel-zeit" name="zeit" type="datetime-local" value="${html(this.ui.abstichSchwefelZeit)}" required><div id="erfassen-fehler" role="alert"></div><button class="btn btn-haupt" type="submit">Schwefelung für alle Gefäße speichern</button></form>`}<button class="btn" type="button" data-action="abstich-schwefel-ueberspringen">${ph === null ? 'Ohne Vorschlag abschließen' : 'Jetzt nicht schwefeln'}</button></section>`
+    return `<section class="seite abstich-fluss" aria-labelledby="schwefel-titel"><span class="gate-schritt">Abstich gespeichert · danach schwefeln</span><h1 class="seiten-titel" id="schwefel-titel">${html(los)}</h1><div class="karte schwefel-anleitung"><strong>Stammlösung ansetzen</strong><span>1,00 g Kaliumpyrosulfit in 100 ml Wasser</span></div>${ph === null ? '<div class="warnbox"><strong>pH fehlt.</strong> Ohne pH gibt die App keinen Schwefelvorschlag aus.</div>' : `<form id="abstich-schwefel-form"><div class="schwefel-liste">${vorschlaege.map(({ charge, ergebnis }) => `<article class="karte schwefel-gefaess"><div><strong>${html(this.stand.behaelter.find(behaelter => behaelter.id === charge.behaelterId)?.name ?? charge.name)}</strong><span>${formatiereZahl(charge.fuellLiter!, 2)} L · pH ${formatiereZahl(ph, 2)}</span></div><div class="schwefel-menge"><label for="schwefel-${html(charge.id)}">Gegeben (ml)</label><input id="schwefel-${html(charge.id)}" name="schwefel-${html(charge.id)}" inputmode="decimal" value="${formatiereZahl(ergebnis.wert, 1)}" required><strong>Vorschlag ${formatiereZahl(ergebnis.wert, 1)} ml</strong><span>${formatiereZahl(ergebnis.wert * 0.01, 3)} g Kaliumpyrosulfit</span></div><small>${this.fachtext(ergebnis.formel)}</small></article>`).join('')}</div><label for="abstich-schwefel-zeit">Zeitpunkt der Schwefelung</label><input id="abstich-schwefel-zeit" name="zeit" type="datetime-local" value="${html(this.ui.abstichSchwefelZeit)}" required><div id="erfassen-fehler" role="alert"></div><button class="btn btn-haupt" type="submit">Schwefelung für alle Gefäße speichern</button></form>`}<button class="btn" type="button" data-action="abstich-schwefel-ueberspringen">${ph === null ? 'Ohne Vorschlag abschließen' : 'Jetzt nicht schwefeln'}</button></section>`
   }
 
   private async speichereAbstichSchwefel(formular: HTMLFormElement): Promise<void> {
@@ -1460,14 +1480,22 @@ export class WeinbegleiterApp {
     if (!los) return
     const ph = this.juengsterPhFuerLos(los)
     if (ph === null) return this.formularFehler('Der pH fehlt. Es wurde keine Schwefelung gespeichert.')
-    const zeitRoh = String(new FormData(formular).get('zeit') ?? '')
+    const daten = new FormData(formular)
+    const gate = gaerendeGateFuerLos(this.stand, this.abstichQuellen(los))
+    if (!gate.freigegeben) return this.formularFehler(`Gärende nicht bestätigt: ${gate.blocker.join(' ')}`)
+    for (const charge of this.abstichQuellen(los).filter(c => c.fuellLiter !== undefined)) {
+      const menge = parseDeZahl(daten.get(`schwefel-${charge.id}`))
+      if (menge === null || menge <= 0) return this.formularFehler('Schwefel: Je Gefäß eine Menge größer als 0 ml eintragen.')
+    }
+    const zeitRoh = String(daten.get('zeit') ?? '')
     if (!zeitRoh) return this.formularFehler('Der Zeitpunkt der Schwefelung fehlt.')
     this.ui.abstichSchwefelZeit = zeitRoh
     const zeit = isoAusDatetimeLocal(zeitRoh)
     const geaendert = new Date().toISOString()
     const ereignisse = this.abstichQuellen(los).filter(charge => charge.fuellLiter !== undefined).map(charge => {
       const ergebnis = stammloesungMl(charge.fuellLiter!, ph)
-      return { id: id('ereignis'), zuletztGeaendert: geaendert, chargeId: charge.id, zeit, art: 'schwefeln' as const, stoff: 'Kaliumpyrosulfit', mengeWert: Math.round(ergebnis.wert * 10) / 1000, mengeEinheit: 'g', begruendung: `Stammlösung: 1,00 g Kaliumpyrosulfit in 100 ml Wasser. ${ergebnis.formel}` }
+      const ml = parseDeZahl(daten.get(`schwefel-${charge.id}`))!
+      return { id: id('ereignis'), zuletztGeaendert: geaendert, chargeId: charge.id, zeit, art: 'schwefeln' as const, stoff: 'Kaliumpyrosulfit', mengeWert: Number((ml / 100).toFixed(6)), mengeEinheit: 'g', begruendung: `Stammlösung: 1,00 g Kaliumpyrosulfit in 100 ml Wasser. Vorschlag ${formatiereZahl(ergebnis.wert)} ml, gegeben ${zahlFormat.format(ml)} ml. ${ergebnis.formel}` }
     })
     this.stand.ereignisse.push(...ereignisse)
     this.ui.abstichPhase = 'fertig'
@@ -1560,7 +1588,7 @@ export class WeinbegleiterApp {
     }
     const bearbeiten = this.ui.behaelterDialog === 'bearbeiten' && behaelter
     const titel = bearbeiten ? `${behaelter.name} bearbeiten` : 'Neues Gefäß anlegen'
-    return `<div class="dialog-hintergrund"><section class="dialog-karte" role="dialog" aria-modal="true" aria-labelledby="behaelter-dialog-titel"><h2 id="behaelter-dialog-titel">${html(titel)}</h2><form id="behaelter-verwalten-form"><input type="hidden" name="behaelterId" value="${html(bearbeiten ? behaelter.id : '')}"><label for="behaelter-name">Name *</label><input id="behaelter-name" name="behaelterName" value="${html(bearbeiten ? behaelter.name : '')}" required><label for="behaelter-liter">Brutto-Liter *</label><input id="behaelter-liter" name="bruttoLiter" inputmode="decimal" value="${bearbeiten ? html(formatiereZahl(behaelter.bruttoLiter)) : ''}" required><div class="formular-grid zwei"><div><label for="behaelter-material">Material *</label><input id="behaelter-material" name="material" value="${html(bearbeiten ? behaelter.material : '')}" required></div><div><label for="behaelter-verschluss">Verschluss *</label><input id="behaelter-verschluss" name="verschluss" value="${html(bearbeiten ? behaelter.verschluss : '')}" required></div></div><label for="behaelter-vorhanden-ab">Erwartet ab</label><input id="behaelter-vorhanden-ab" name="vorhandenAb" type="date" value="${html(bearbeiten ? behaelter.vorhandenAb?.slice(0, 10) ?? '' : '')}"><div class="hint">Leer lassen, wenn das Gefäß schon vorhanden ist.</div><div id="dialog-fehler" role="alert"></div><div class="dialog-aktionen"><button class="btn" type="button" data-action="dialog-schliessen">Abbrechen</button><button class="btn btn-haupt" type="submit">${bearbeiten ? 'Änderungen speichern' : 'Gefäß anlegen'}</button></div></form></section></div>`
+    return `<div class="dialog-hintergrund"><section class="dialog-karte" role="dialog" aria-modal="true" aria-labelledby="behaelter-dialog-titel"><h2 id="behaelter-dialog-titel">${html(titel)}</h2><form id="behaelter-verwalten-form"><input type="hidden" name="behaelterId" value="${html(bearbeiten ? behaelter.id : '')}"><label for="behaelter-name">Name *</label><input id="behaelter-name" name="behaelterName" value="${html(bearbeiten ? behaelter.name : '')}" required><label for="behaelter-liter">Brutto-Liter *</label><input id="behaelter-liter" name="bruttoLiter" inputmode="decimal" value="${bearbeiten ? html(formatiereZahl(behaelter.bruttoLiter)) : ''}" required><div class="formular-grid zwei"><div><label for="behaelter-material">Material *</label><input id="behaelter-material" name="material" value="${html(bearbeiten ? behaelter.material : '')}" required></div><div><label for="behaelter-verschluss">Verschluss *</label><input id="behaelter-verschluss" name="verschluss" value="${html(bearbeiten ? behaelter.verschluss : '')}" required></div></div><label for="behaelter-regal">Regalposition (von links)</label><input id="behaelter-regal" name="regalPosition" type="number" min="1" step="1" value="${html(bearbeiten ? behaelter.regalPosition : '')}"><label for="behaelter-vorhanden-ab">Erwartet ab</label><input id="behaelter-vorhanden-ab" name="vorhandenAb" type="date" value="${html(bearbeiten ? behaelter.vorhandenAb?.slice(0, 10) ?? '' : '')}"><div class="hint">Leer lassen, wenn das Gefäß schon vorhanden ist.</div><div id="dialog-fehler" role="alert"></div><div class="dialog-aktionen"><button class="btn" type="button" data-action="dialog-schliessen">Abbrechen</button><button class="btn btn-haupt" type="submit">${bearbeiten ? 'Änderungen speichern' : 'Gefäß anlegen'}</button></div></form></section></div>`
   }
 
   private renderLieferungDialog(): string {
@@ -1619,6 +1647,7 @@ export class WeinbegleiterApp {
       const bisher = entwurf.messwerte[typ] ?? { eingabe: '', methode: 'spindel' as const, unterSkala: false, skalenende: this.skalenendeStandard(typ) }
       entwurf.messwerte[typ] = { ...bisher, unterSkala: feld.checked, skalenende: formular.querySelector<HTMLInputElement>(`[data-skalenende][data-mess-typ="${typ}"]`)?.value ?? bisher.skalenende }
     })
+    entwurf.gaerroehrchen = formular.querySelector<HTMLInputElement>('[name="gaerroehrchen"]')?.value
     entwurf.untergestossen = Boolean(formular.querySelector<HTMLInputElement>('[data-runde-untergestossen]')?.checked)
     formular.querySelectorAll<HTMLElement>('[data-runde-zugabe]').forEach(zeile => {
       const art = zeile.dataset.zugabeArt as RundenZugabeArt | undefined
@@ -1642,10 +1671,10 @@ export class WeinbegleiterApp {
       if (!art) return
       const aktiv = Boolean(zeile.querySelector<HTMLInputElement>('[data-runde-zugabe-aktiv]')?.checked)
       const menge = parseDeZahl(zeile.querySelector<HTMLInputElement>('[data-runde-zugabe-menge]')?.value ?? null)
-      const einheit = zeile.querySelector<HTMLSelectElement>('[data-runde-zugabe-einheit]')?.value ?? 'g'
+      const einheit = zeile.querySelector<HTMLSelectElement>('[data-runde-zugabe-einheit]')?.value ?? (art === 'schwefeln' ? 'ml' : 'g')
       const stoff = zeile.querySelector<HTMLInputElement>('[data-runde-zugabe-stoff]')?.value
         ?? (art === 'naehrsalz' ? 'Hefenährsalz' : art === 'aufzuckern' ? 'Haushaltszucker' : art === 'schwefeln' ? 'Kaliumpyrosulfit' : '')
-      const zuordnung = passendeVorratsZuordnung(this.stand, art, stoff, einheit, menge ?? undefined)
+      const zuordnung = passendeVorratsZuordnung(this.stand, art, stoff, art === 'schwefeln' ? 'g' : einheit, menge == null ? undefined : art === 'schwefeln' ? menge / 100 : menge)
       const vorrat = zeile.querySelector<HTMLElement>('[data-runde-zugabe-vorrat]')
       if (vorrat) {
         vorrat.textContent = zuordnung.hinweis
@@ -1721,11 +1750,15 @@ export class WeinbegleiterApp {
     }, 1000)
   }
 
-  private rundenZugabenAusEntwurf(charge: Charge, entwurf: RundenEntwurf, zeit: string, geaendert: string): Ereignis[] | string {
+  private rundenZugabenAusEntwurf(charge: Charge, entwurf: RundenEntwurf, zeit: string, geaendert: string, neueMessungen: Messung[]): Ereignis[] | string {
     const ereignisse: Ereignis[] = []
     for (const art of zugabeArtenFuerPhase(charge.phase)) {
       const zugabe = entwurf.zugaben[art]
       if (!zugabe?.aktiv) continue
+      if (art === 'schwefeln') {
+        const gate = gaerendeGateFuerLos({ ...this.stand, messungen: [...this.stand.messungen, ...neueMessungen] }, losChargen(this.stand, charge))
+        if (!gate.freigegeben) return `Schwefel gesperrt: ${gate.checks.filter(c => c.erfuellt !== true).map(c => c.begruendung).join(' ')}`
+      }
       const rohwert = zugabe.menge.trim()
       if (!rohwert) continue
       const menge = parseDeZahl(rohwert)
@@ -1734,7 +1767,9 @@ export class WeinbegleiterApp {
       const stoff = zugabe.stoff.trim() || vorschlag.stoff
       if (!stoff) return 'Sonstige Zugabe: Trage den Stoffnamen ein.'
       const begruendung = zugabe.begruendungAutomatisch ? vorschlag.begruendung.trim() : zugabe.begruendung.trim() || vorschlag.begruendung.trim()
-      const vorrat = passendeVorratsZuordnung(this.stand, art, stoff, zugabe.einheit, menge)
+      const einheit = art === 'schwefeln' ? 'g' : zugabe.einheit
+      const gespeichert = art === 'schwefeln' ? Number((menge / 100).toFixed(6)) : menge
+      const vorrat = passendeVorratsZuordnung(this.stand, art, stoff, einheit, gespeichert)
       ereignisse.push({
         id: id('ereignis'),
         zuletztGeaendert: geaendert,
@@ -1742,10 +1777,10 @@ export class WeinbegleiterApp {
         zeit,
         art: vorschlag.ereignisArt,
         stoff,
-        mengeWert: menge,
-        mengeEinheit: zugabe.einheit,
-        vorratId: vorrat.posten && vorrat.posten.mengeEinheit === zugabe.einheit ? vorrat.posten.id : undefined,
-        begruendung: begruendung || `Zugabe während der Runde am ${datumZeitFormat.format(new Date(zeit))}.`,
+        mengeWert: gespeichert,
+        mengeEinheit: einheit,
+        vorratId: vorrat.posten && vorrat.posten.mengeEinheit === einheit ? vorrat.posten.id : undefined,
+        begruendung: `${begruendung || `Zugabe während der Runde am ${datumZeitFormat.format(new Date(zeit))}.`}${art === 'schwefeln' ? ` Vorschlag ${vorschlag.menge || 'unbekannt'} ml, gegeben ${zahlFormat.format(menge)} ml.` : ''}`,
       })
     }
     return ereignisse
@@ -1801,9 +1836,10 @@ export class WeinbegleiterApp {
       if ((definition.typ === 'volumen' || definition.typ === 'kopfraum') && wert !== null && wert < 0) return this.formularFehler(`${definition.label} muss mindestens 0 L betragen.`)
       neu.push({ id: id('messung'), zuletztGeaendert: geaendert, chargeId: charge.id, zeit, typ: definition.typ, wert, text: definition.art === 'auswahl' ? rohwert : undefined, methode: DICHTE_TYPEN.includes(definition.typ) ? feld?.methode ?? 'spindel' : undefined, grenze: unterSkala ? 'unter' : undefined })
     }
-    const rundenZugaben = this.rundenZugabenAusEntwurf(charge, entwurf, zeit, geaendert)
+    const rundenZugaben = this.rundenZugabenAusEntwurf(charge, entwurf, zeit, geaendert, neu)
     if (typeof rundenZugaben === 'string') return this.formularFehler(rundenZugaben)
     const neueEreignisse: Ereignis[] = [
+      ...(entwurf.gaerroehrchen ? [{ id: id('ereignis'), zuletztGeaendert: geaendert, chargeId: charge.id, zeit, art: 'kontrolle' as const, stoff: 'Gärröhrchen', begruendung: entwurf.gaerroehrchen === 'nachgefüllt' ? 'Gärröhrchen nachgefüllt.' : 'Gärröhrchen: Wasser drin.' }] : []),
       ...(entwurf.untergestossen ? [{ id: id('ereignis'), zuletztGeaendert: geaendert, chargeId: charge.id, zeit, art: 'unterstossen' as const, begruendung: 'Während der Runde am Gefäß untergestoßen.' }] : []),
       ...rundenZugaben,
     ]
@@ -1865,6 +1901,17 @@ export class WeinbegleiterApp {
     const ziel = (event.target as HTMLElement).closest<HTMLElement>('[data-action]')
     if (!ziel) return
     const action = ziel.dataset.action
+    if (action === 'keller-kontrolle') return this.starteRunde(ziel.dataset.id)
+    if (action === 'kontroll-wahl' || action === 'kontroll-roehrchen') {
+      const gruppe = ziel.closest('.kontroll-auswahl')!
+      gruppe.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === ziel)))
+      const feld = action === 'kontroll-wahl'
+        ? this.root.querySelector<HTMLSelectElement>(`[name="runde-${ziel.dataset.typ}"]`)
+        : this.root.querySelector<HTMLInputElement>('[name="gaerroehrchen"]')
+      if (feld) feld.value = ziel.dataset.wert ?? ''
+      this.sichereRundenEntwurf()
+      return
+    }
     if (action === 'runde-start') return this.starteRunde(ziel.dataset.id || this.ui.chargeId || undefined)
     if (action === 'runde-abbrechen') {
       this.ui.rundenGespeichert = null
@@ -2077,7 +2124,7 @@ export class WeinbegleiterApp {
       if (ziel.matches('[data-runde-zugabe-menge]')) {
         const zeile = ziel.closest<HTMLElement>('[data-runde-zugabe]')
         const aktiv = zeile?.querySelector<HTMLInputElement>('[data-runde-zugabe-aktiv]')
-        if (aktiv) aktiv.checked = true
+        if (aktiv && !aktiv.disabled) aktiv.checked = true
       }
       if (ziel.matches('[data-runde-zugabe-begruendung]')) {
         const art = ziel.closest<HTMLElement>('[data-runde-zugabe]')?.dataset.zugabeArt as RundenZugabeArt | undefined
@@ -2712,6 +2759,9 @@ export class WeinbegleiterApp {
     const material = String(daten.get('material') ?? '').trim()
     const verschluss = String(daten.get('verschluss') ?? '').trim()
     const vorhandenAb = String(daten.get('vorhandenAb') ?? '').trim()
+    const regalRoh = String(daten.get('regalPosition') ?? '').trim()
+    const regalPosition = regalRoh ? Number(regalRoh) : undefined
+    if (regalPosition !== undefined && (!Number.isInteger(regalPosition) || regalPosition < 1)) return this.dialogFehler('Regalposition: positive ganze Zahl eintragen oder leer lassen.')
     if (!name || bruttoLiter === null || bruttoLiter <= 0 || !material || !verschluss) {
       return this.dialogFehler('Name, Brutto-Liter, Material und Verschluss vollständig eintragen. Brutto-Liter muss größer als 0 sein.')
     }
@@ -2721,11 +2771,13 @@ export class WeinbegleiterApp {
       const behaelter = this.stand.behaelter.find(eintrag => eintrag.id === behaelterId)
       if (!behaelter) return this.dialogFehler('Das Gefäß wurde nicht gefunden.')
       Object.assign(behaelter, { name, bruttoLiter, material, verschluss })
+      if (regalPosition === undefined) delete behaelter.regalPosition
+      else behaelter.regalPosition = regalPosition
       if (vorhandenAb) behaelter.vorhandenAb = vorhandenAb
       else delete behaelter.vorhandenAb
       markiereGeaendert(behaelter, geaendert)
     } else {
-      const behaelter: Behaelter = { id: id('behaelter'), zuletztGeaendert: geaendert, name, bruttoLiter, material, verschluss }
+      const behaelter: Behaelter = { id: id('behaelter'), zuletztGeaendert: geaendert, name, bruttoLiter, material, verschluss, regalPosition }
       if (vorhandenAb) behaelter.vorhandenAb = vorhandenAb
       this.stand.behaelter.push(behaelter)
     }

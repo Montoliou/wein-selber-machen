@@ -20,6 +20,55 @@
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* H12: Regal und Kontrolle folgen den beiden Ausbau-Bildschirmen von Mockup v4. */
+.keller-seite { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; padding-top: 20px; }
+.keller-status { grid-column: 1 / -1; margin: 0 !important; }
+.keller-status .statuswert strong { font-size: clamp(16px, 2vw, 26px); }
+.keller-seite .karte { padding: 18px 20px; }
+.keller-seite h2 { margin: 0 0 14px; }
+.keller-regal { min-width: 0; align-self: start; }
+.regal { display: flex; align-items: flex-end; gap: 12px; overflow-x: auto; padding: 4px 0 18px; border-bottom: 5px solid #6b5340; }
+.regal-ballon { display: flex; flex: 1 0 76px; min-width: 0; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--text); text-align: center; }
+.regal-ballon:hover:not(:disabled) { background: var(--surface-2); }
+.regal-ballon svg { width: 70px; height: 110px; }
+.regal-ballon .ballon-nummer { font-size: 30px; line-height: 1; }
+.regal-ballon > span { font-size: 12px; }
+.regal-ballon > small { color: var(--text-3); font-size: 11px; }
+.regal-ballon.leer { opacity: .4; padding-bottom: 32px; cursor: default; }
+.regal-plaketten { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.regal-plaketten i { padding: 3px 5px; border: 1px solid currentColor; border-radius: 6px; font-size: 10px; font-style: normal; }
+.keller-seite .bestaetigt { color: #7fd39c; }
+.keller-seite .offen { color: #e0c05a; }
+.keller-lose { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 18px 0 6px; }
+.los-karte { min-width: 0; padding: 13px 15px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.los-karte .zeile { border-bottom: 1px solid var(--border); }
+.los-karte .zeile b { overflow-wrap: anywhere; }
+.keller-rechts { min-width: 0; }
+.keller-aufgaben > button { display: grid; width: 100%; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 13px 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; }
+.keller-aufgaben time { color: var(--gold); font-size: 13px; }
+.keller-aufgaben small { display: block; color: var(--text-2); font-size: 13px; }
+.keller-klimawert { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.keller-klimawert b { font-size: 30px; font-variant-numeric: tabular-nums; }
+.keller-klimawert span, .keller-klima > small { color: var(--text-2); font-size: 13px; }
+.klima-band { position: relative; height: 30px; margin: 12px 0 6px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.klima-band .ziel { position: absolute; inset: 0 auto 0 26.6667%; width: 26.6667%; background: rgba(63,138,90,.28); border-inline: 1px solid #7fd39c; }
+.klima-band .ist { position: absolute; inset-block: 0; width: 3px; background: #eb9a5c; }
+.klima-achse { display: flex; justify-content: space-between; gap: 5px; font-size: 11px; color: var(--text-3); }
+.klima-hinweis { color: #eb9a5c; font-size: 13.5px; }
+.kontroll-auswahl { display: flex; grid-column: 1 / -1; gap: 8px; flex-wrap: wrap; }
+.kontroll-auswahl button { flex: 1 1 90px; min-height: 48px; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 15px; }
+.kontroll-auswahl button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(216,184,110,.12); }
+.ausbau-kontrolle .runden-feld { padding: 12px 16px; }
+.ausbau-kontrolle .runden-stammloesung { flex-direction: column; align-items: flex-start; gap: 4px; }
+.ausbau-kontrolle .runden-stammloesung span { text-align: left; }
+.ausbau-kontrolle .runden-stammloesung .warnbox { margin: 5px 0 0; }
+.schwefel-menge input { width: 110px; min-height: 48px; font-size: 24px; text-align: right; }
+#app[data-layout="telefon"] .keller-seite { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#app[data-layout="telefon"] .keller-status { flex-wrap: wrap; }
+#app[data-layout="telefon"] .keller-status .statuswert { flex: 1 1 30%; padding-block: 12px; }
+.runden-sonstige > summary { min-height: 44px; padding-block: 10px; color: var(--gold); cursor: pointer; }
+#app[data-layout="telefon"] .keller-seite .karte { padding: 14px; }
+
 * { box-sizing: border-box; }
 html { background: var(--bg); }
 body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.5; }

@@ -941,3 +941,13 @@ Kopfraum wird mit einfachem trockenem Rotwein aufgefüllt.
 **Kalender-Connector defekt:** Der Google-Kalender-Zugang lieferte am 05.12. einen
 Anmeldefehler. Ob die Termine seit Oktober (Feinspindel 19.10., Kontrollen alle 14 Tage)
 angekommen sind, ließ sich nicht prüfen.
+
+**Befund Ballon 2 (05.12., mittags):** Füllstand an der Schulter statt im Hals. Auf der
+Oberfläche flache, weißgraue, spitzenartige Inseln über etwa die Hälfte der Fläche
+([Foto von oben](fotos/2026-12-05-ballon2-oben.jpg), [Foto seitlich](fotos/2026-12-05-ballon2-seite.jpg)).
+Kein Flaum, keine Farbe. Riecht nach Wein. **Bewertung: beginnende Kahmhaut** (Kahmhefe,
+wächst nur mit Luft über dem Wein), kein Schimmel. Früh, weil der Geruch noch sauber ist.
+**Maßnahme:** Ballon 2 heute unter der Haut hindurch abziehen, Ballon heiß reinigen,
+zurückfüllen, 16 ml frische Stammlösung, mit gekauftem trockenem Rotwein bis in den Hals.
+Die übrigen fünf Ballons auf denselben Befund prüfen; zeigen mehrere Kahm, wird der ganze
+zweite Abstich vorgezogen.

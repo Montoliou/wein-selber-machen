@@ -475,4 +475,7 @@ enthält rund ein Sechstel Kaufwein. Füllregel ab jetzt: 1–2 cm unter den Sto
 **Lehre:** Bei Kaufwein erst den Zucker prüfen (QR-Code „Zutaten und Nährwerte"), die
 Regalangabe „trocken" reicht nicht — trocken darf bis 9 g/L haben.
 Noch offen: Jahrgang in der App nachtragen (Press-Gate 09.09., Abstiche 26.09. und 05.12.,
-Schwefel 26.09., 09.10., 05.12.) — Anleitung steht aus.
+Schwefel 26.09., 09.10., 05.12.) — Andi: „nächste Woche reicht". Kalendertermin
+„Wein: Jahrgang in der App nachtragen" Sa 12.12. 10:00 angelegt und geprüft. Stichwort, mit
+dem Andi kommt: **„App-Nachtrag Jahrgang 2026"** → dann geführt durch die App (Zahlen aus
+`journal/2026-jahrgang.md`, Gefäßbelegung nach dem 05.12. beachten).

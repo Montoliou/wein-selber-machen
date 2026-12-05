@@ -452,8 +452,12 @@ einem Merge durch Andi selbst nachsehen, ob deployt ist (Bytegröße live gegen 
 26.09./09.10.). Ohne Nachtrag gibt es keine Lose und keinen Abstich-Fluss für den zweiten
 Abstich. Anleitung dazu kommt zusammen mit der Abstich-Anleitung.
 
-**Messgeräte ab 05.12.:** Feinspindel (Vinoferm 0,985–1,003, 33,5 cm, „die lange") ist da;
-Andi hat zusätzlich eine Tauchspindel nachbestellt (Ersatz für die zerbrochene Notimin).
+**Messgeräte ab 05.12.:** **Keine Feinspindel vorhanden.** Andi hielt „die lange" dafür; das
+Foto zeigt eine Spindel 1,000–1,100 („Reading under meniscus", vermutlich die Mostwaage vom
+September). Ich hatte „die lange ist die Feinspindel" vorschnell bestätigt, ohne das Gerät zu
+sehen — bei Messgeräten erst Foto der Skala, dann Urteil. Vinoferm 0,985–1,003 ist weiter zu
+bestellen (Shopseite blockiert automatische Abrufe, Lagerstand ungeprüft). Zusätzlich hat
+Andi eine Tauchspindel nachbestellt (Ersatz für die zerbrochene Notimin).
 
 **Kalender-Connector** lieferte am 05.12. einen Anmeldefehler — Termine anlegen und prüfen
 geht erst nach neuer Verbindung.

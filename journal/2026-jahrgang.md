@@ -921,3 +921,23 @@ Andi fragt nach einer Feinspindel für die Messung vor dem Abfüllen. Ergebnis d
   der Bottich muss dafür mit etwa 19 L gefüllt sein.
 
 Kalendertermin „Feinspindel bestellen" für Mo 19.10.2026 18:00 in „Andi Privat" angelegt.
+
+## 05.12.2026 — Ausbau-Kontrolle, Stand vor dem zweiten Abstich
+
+**Keller:** 15,0–16,9 °C in der letzten Woche (Sensor). Der Winter kühlt den Keller auf den
+Bereich, den wir im September vergeblich gesucht haben. Weinstein kann jetzt ausfallen.
+
+**App:** Seit dem 09.09. ist nichts eingetragen; die vier Maische-Chargen stehen noch auf
+AKTIVE_GAERUNG. H10 und H10b hat Andi am 19.10. gemergt (PR #12, #13), **live ist aber noch
+der H11-Stand** (286.506 Bytes). Ohne Deploy kein Nachtrag, ohne Nachtrag keine Ausbau-Ansicht.
+
+**Kontrolle heute** über eine Bild-Checkliste
+([outputs/ausbau-kontrolle-2026-12-05.html](../outputs/ausbau-kontrolle-2026-12-05.html)):
+Füllstand, Gärröhrchen, Oberfläche, Geruch, Klarheit und Trub. Zehn Wochen nach dem ersten
+Abstich ist der zweite fällig, sobald der Trub fest liegt und der Wein oben klar ist.
+**Eine Auffüllflasche gibt es nicht** (der Presswein-Rest wurde am 23.09. getrunken); bei
+Kopfraum wird mit einfachem trockenem Rotwein aufgefüllt.
+
+**Kalender-Connector defekt:** Der Google-Kalender-Zugang lieferte am 05.12. einen
+Anmeldefehler. Ob die Termine seit Oktober (Feinspindel 19.10., Kontrollen alle 14 Tage)
+angekommen sind, ließ sich nicht prüfen.

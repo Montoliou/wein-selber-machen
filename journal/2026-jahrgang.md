@@ -968,3 +968,11 @@ Ballon Luft durch das Röhrchen nach — das Wasser im Röhrchen hält Fliegen a
 Sauerstoff. Nach der Gärung schützt kein CO₂ mehr den Kopfraum. **Folge für den Ausbau:**
 höher füllen (bis 1–2 cm unter den Stopfen statt „im Hals") und bei jeder Kontrolle nachfüllen,
 sobald der Pegel sinkt; im Winter fällt die Kellertemperatur weiter.
+
+**Ballon 4 und 5 (05.12.):** wenig Kahm, Flocken rieseln ab ([4](fotos/2026-12-05-ballon4.png),
+[5](fotos/2026-12-05-ballon5.png)). **Ein großer Ballon, von Andi „6" genannt**, zeigt einen
+dicken braun-weißen Ring an der Oberfläche, Pegel an der Schulter
+([Foto](fotos/2026-12-05-ballon-6-oder-7.png)). Laut Stand vom 26.09. ist Ballon 6 der leere
+3-L-Ballon; vermutlich ist es Ballon 7 (Presswein) — Rückfrage gestellt. Reihenfolge beim
+Abstich: sauberste zuerst (5, 4, 1, 2, 3), der stärkste zuletzt; Schlauch dazwischen mit
+Stammlösung spülen. Riecht ein Ballon nach Essig oder Nagellack, bleibt er getrennt.

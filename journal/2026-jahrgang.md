@@ -951,3 +951,12 @@ wächst nur mit Luft über dem Wein), kein Schimmel. Früh, weil der Geruch noch
 zurückfüllen, 16 ml frische Stammlösung, mit gekauftem trockenem Rotwein bis in den Hals.
 Die übrigen fünf Ballons auf denselben Befund prüfen; zeigen mehrere Kahm, wird der ganze
 zweite Abstich vorgezogen.
+
+**Weitere Ballons (05.12.):** [Ballon 1](fotos/2026-12-05-ballon1-oben.jpg) einzelne weiße
+Pünktchen, [Ballon 3](fotos/2026-12-05-ballon3-oben.jpg) runde, runzlige weiße Kolonien über
+die halbe Fläche — weiter als Ballon 2. Andi: „Ich glaube, das ist bei allen." **Entscheidung:
+zweiter Abstich aller Ballons sofort (05./06.12.)** statt nur Ballon 2. Plan: Vorlauf über
+zwei Gärbottiche, im Bottich schwefeln (3 ml Stammlösung je Liter), zurück in vier 5-L-Ballons
+und den 3-L-Ballon, alle bis in den Hals. Presswein bleibt getrennt (Verschnitt erst beim
+Abfüllen nach Verkostung, umkehrbar nur in diese Richtung), 2,5 ml je Liter, mit gekauftem
+trockenem Rotwein aufgefüllt. Gärröhrchen mit verdünnter Stammlösung statt Wasser.

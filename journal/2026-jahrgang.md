@@ -976,3 +976,10 @@ dicken braun-weißen Ring an der Oberfläche, Pegel an der Schulter
 3-L-Ballon; vermutlich ist es Ballon 7 (Presswein) — Rückfrage gestellt. Reihenfolge beim
 Abstich: sauberste zuerst (5, 4, 1, 2, 3), der stärkste zuletzt; Schlauch dazwischen mit
 Stammlösung spülen. Riecht ein Ballon nach Essig oder Nagellack, bleibt er getrennt.
+
+**Geklärt (05.12.):** Der stark befallene große Ballon ist **Ballon 7, der Presswein** (Andi über
+die Sitzung „Lucius · Mühlbach": „Das ist der Presswein und sieht gar nicht gut aus"). Geschlossene
+beige, runzlige Haut, Ring am Rand, größter Kopfraum, Wein trüb rotbraun. Entscheidend ist der
+Geruch: sauber → unter der Haut abziehen, schwefeln (2,5 ml/L), auffüllen; Essig oder Nagellack →
+nicht retten, nicht verschneiden, Kochwein. Er wird als Letzter abgezogen, danach Schlauch und
+Bottich heiß reinigen.

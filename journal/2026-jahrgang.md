@@ -960,3 +960,11 @@ zwei Gärbottiche, im Bottich schwefeln (3 ml Stammlösung je Liter), zurück in
 und den 3-L-Ballon, alle bis in den Hals. Presswein bleibt getrennt (Verschnitt erst beim
 Abfüllen nach Verkostung, umkehrbar nur in diese Richtung), 2,5 ml je Liter, mit gekauftem
 trockenem Rotwein aufgefüllt. Gärröhrchen mit verdünnter Stammlösung statt Wasser.
+
+**Ursache (05.12.):** Alle Gärröhrchen hatten genug Wasser. Die Luft kam also nicht durch ein
+trockenes Röhrchen. Wahrscheinlicher Weg: Der Pegel sank vom Hals zur Schulter (Ausgasen der
+Kohlensäure, Abkühlung von 21 auf 15 °C, Verdunstung), und bei jeder Abkühlung zieht der
+Ballon Luft durch das Röhrchen nach — das Wasser im Röhrchen hält Fliegen ab, aber keinen
+Sauerstoff. Nach der Gärung schützt kein CO₂ mehr den Kopfraum. **Folge für den Ausbau:**
+höher füllen (bis 1–2 cm unter den Stopfen statt „im Hals") und bei jeder Kontrolle nachfüllen,
+sobald der Pegel sinkt; im Winter fällt die Kellertemperatur weiter.

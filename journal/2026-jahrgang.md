@@ -993,3 +993,12 @@ beige, runzlige Haut, Ring am Rand, größter Kopfraum, Wein trüb rotbraun. Ent
 Geruch: sauber → unter der Haut abziehen, schwefeln (2,5 ml/L), auffüllen; Essig oder Nagellack →
 nicht retten, nicht verschneiden, Kochwein. Er wird als Letzter abgezogen, danach Schlauch und
 Bottich heiß reinigen.
+
+**Geruchsprobe (05.12.):** Andi: Ballon 1–5 „fruchtig, nach Wein und Alkohol, leichte Schärfe";
+Ballon 7 (Presswein) „gar nicht viel schlechter". Kein Essig, kein Nagellack. **Alle Ballons
+werden gerettet, der Abstich ist freigegeben.** Die leichte Schärfe passt zu 11 % vol und zu etwas
+Acetaldehyd, den die Kahmhefe bildet. **Geändert:** Presswein bekommt ebenfalls 3 ml Stammlösung
+je Liter statt 2,5, weil Acetaldehyd einen Teil des Schwefels bindet und der Presswein den
+stärksten Befall hatte. Damit gilt eine Dosis für alle Gefäße. Gesamtschwefel bleibt niedrig
+(bisher rund 25–32 mg/L, jetzt plus 30 mg/L). Presswein bleibt trotzdem getrennt; über einen
+Verschnitt wird beim Abfüllen nach Verkostung entschieden.

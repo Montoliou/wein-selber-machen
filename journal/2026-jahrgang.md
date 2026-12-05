@@ -983,3 +983,15 @@ beige, runzlige Haut, Ring am Rand, größter Kopfraum, Wein trüb rotbraun. Ent
 Geruch: sauber → unter der Haut abziehen, schwefeln (2,5 ml/L), auffüllen; Essig oder Nagellack →
 nicht retten, nicht verschneiden, Kochwein. Er wird als Letzter abgezogen, danach Schlauch und
 Bottich heiß reinigen.
+
+**Befund Ballon 5 (05.12., nachgereicht von Andi):** „Bei der 5 ist es weniger und rieselt."
+([Foto seitlich](fotos/2026-12-05-ballon5-seite.jpg)). Pegel im Hals, also höher als bei
+Ballon 2 (dort an der Schulter). Am Glasrand über der Oberfläche einzelne weiße Pünktchen,
+auf der Fläche keine geschlossene Haut. Im Wein schweben feine helle Teilchen; gedeutet als
+abgelöste Kahm-Stückchen, die absinken. **Bewertung:** weniger Kahm als bei Ballon 2 und 3.
+Das Rieseln ist unbedenklich, solange die Teilchen weiß und weich sind und der Wein sauber
+riecht. Glasklare, harte Körnchen wären Weinstein (Keller 15 °C), ebenfalls harmlos.
+**Maßnahme:** Ballon 5 läuft im zweiten Abstich (05./06.12.) als erster mit. Schlauch von
+unten ansetzen, die Oberschicht samt letztem Rest im Ballon lassen.
+Auf dem Foto steht der Ballon offenbar nicht im Keller, sondern in der Küche. Wurde er dafür
+getragen, ist der Trub aufgewirbelt; vor dem Abziehen ein paar Stunden ruhig stehen lassen.

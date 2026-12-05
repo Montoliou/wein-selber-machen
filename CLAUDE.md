@@ -437,3 +437,23 @@ Vorlauf/Presswein sofort sichtbar.
 **Kleiner Restpunkt:** Die Schwefelmenge nach dem Abstich ist nicht änderbar. Die App
 speichert ihren Vorschlag (16,8 ml je 5,3 L), Andi hat real 16 ml gegeben. 5 % Abweichung,
 für den Nachtrag hinnehmbar; gehört als Kriterium in H12.
+
+## H10 live, H12 im Postfach (05.12.2026)
+
+**H10 + H10b deployt** auf Andis „ja deploy h10" (gemergt hatte er am 19.10. selbst, deployt
+war es bis heute nicht — sieben Wochen lag die fertige Ausbau-Ansicht ungenutzt). Live
+byteidentisch mit dem Build (319.115 Bytes), 110 Tests grün. **Lehre:** Merge ≠ live. Nach
+einem Merge durch Andi selbst nachsehen, ob deployt ist (Bytegröße live gegen Build).
+
+**H12 (Keller-Startbildschirm, Kontrolle am Ballon) im Postfach**, ergänzt um K8: Schwefelmenge
+änderbar (Restpunkt aus dem Review von H10b).
+
+**Noch offen:** Andi trägt den Jahrgang nach (Press-Gate 09.09., Abstich 26.09., Schwefel
+26.09./09.10.). Ohne Nachtrag gibt es keine Lose und keinen Abstich-Fluss für den zweiten
+Abstich. Anleitung dazu kommt zusammen mit der Abstich-Anleitung.
+
+**Messgeräte ab 05.12.:** Feinspindel (Vinoferm 0,985–1,003, 33,5 cm, „die lange") ist da;
+Andi hat zusätzlich eine Tauchspindel nachbestellt (Ersatz für die zerbrochene Notimin).
+
+**Kalender-Connector** lieferte am 05.12. einen Anmeldefehler — Termine anlegen und prüfen
+geht erst nach neuer Verbindung.

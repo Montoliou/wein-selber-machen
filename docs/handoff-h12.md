@@ -4,7 +4,7 @@ repo: wein-selber-machen
 host: mac
 base_branch: main
 priority: hoch
-scope: Keller-Startbildschirm und Kontrolle am Ballon nach Mockup v4, Bildschirme 1 und 2. Setzt H10 voraus (Lose, eine Charge je Gefäß). Die erste Ausbau-Kontrolle ist am 10.10.2026.
+scope: Keller-Startbildschirm und Kontrolle am Ballon nach Mockup v4, Bildschirme 1 und 2. Setzt H10 voraus (Lose, eine Charge je Gefäß; seit 05.12.2026 live). Gebraucht ab dem zweiten Abstich im Dezember 2026.
 allowed_paths: ["app/src/ui/**", "app/src/main.ts", "app/README.md"]
 forbidden_paths: ["app/src/domain/**", "app/src/speicher/**", "app/src/sync.ts", "app/src/sensor.ts", "app/src/startdaten.ts", "app/src/wiki-inhalte.ts", "proxy/**", "docs/**", "inputs/**", "outputs/**", "journal/**", "CLAUDE.md", "AGENTS.md", ".ftp-credentials"]
 tests: ["cd app && npm ci && npx tsc --noEmit && npx vitest run && npm run build"]
@@ -18,7 +18,8 @@ done_criteria:
   - "K5 KELLERKLIMA: juengster Wert, Spanne der letzten 7 Tage aus stand.klima, ein Band mit dem Ausbau-Ziel 12–16 °C und der Ist-Marke. Liegt der Wert ueber 16 °C, ein Satz: '<n> Grad ueber dem Ziel. Fuer den Ausbau ueber Monate zu warm.'"
   - "K6 KONTROLLE AM BALLON nach Bildschirm 2: die bestehende Runde in Ausbau-Konfiguration, ein Gefaess je Bild, Wischen wie bisher. Felder als grosse Tippflaechen (mindestens 44 px hoch): Fuellstand (im Hals / an der Schulter / darunter), Oberflaeche, Geruch, Gaerroehrchen (Wasser drin / nachgefuellt — 'nachgefuellt' erzeugt ein Ereignis). Dichte freiwillig, mit dem Schalter 'unter der Skala' aus H10. Links 'Zuletzt' mit den Werten der letzten Kontrolle. Die Kachel 'Schwefel' zeigt die Milliliter aus stammloesungMl(); zugeben ist nur moeglich, wenn gaerendeGate freigegeben ist, sonst steht der Grund daneben."
   - "K7 BEFUND: Nach dem Speichern der Befund aus der Regelengine wie in der Garrunde. 'darunter' ergibt ORANGE, 'an der Schulter' GELB — das rechnet befundeFuerCharge() bereits."
-  - "T1 TESTS (happy-dom), ueber echte Klicks: (a) nach H10-Abstich zeigt 'Heute' das Regal mit fuenf befuellten und einem leeren Gefaess; (b) Tippen auf 'darunter' und Speichern ergibt einen ORANGE-Befund; (c) 'nachgefuellt' beim Gaerroehrchen erzeugt ein Ereignis; (d) die Schwefel-Kachel ist ohne bestaetigtes Gaerende gesperrt und nennt den Grund."
+  - "K8 SCHWEFELMENGE AENDERBAR (Restpunkt aus dem Review von H10b): Im Abstich-Fluss (#abstich-schwefel-form) und in der Schwefel-Kachel der Kontrolle ist die Milliliterzahl je Gefaess ein Eingabefeld, vorbelegt mit dem Vorschlag aus stammloesungMl(). Gespeichert wird die eingegebene Menge, der Vorschlag bleibt in der Begruendung sichtbar ('Vorschlag 16,8 ml, gegeben 16 ml'). Anlass: Am 09.10.2026 wurden real 16 ml gegeben, die App haette 16,8 ml gespeichert."
+  - "T1 TESTS (happy-dom), ueber echte Klicks: (a) nach H10-Abstich zeigt 'Heute' das Regal mit fuenf befuellten und einem leeren Gefaess; (b) Tippen auf 'darunter' und Speichern ergibt einen ORANGE-Befund; (c) 'nachgefuellt' beim Gaerroehrchen erzeugt ein Ereignis; (d) die Schwefel-Kachel ist ohne bestaetigtes Gaerende gesperrt und nennt den Grund; (e) eine von Hand geaenderte Schwefelmenge (16 statt 16,8 ml) wird so gespeichert."
   - "npm run build erzeugt weiterhin EINE app/dist/index.html plus sw.js, manifest.webmanifest und Icons. Keine neue Abhaengigkeit. Der PR enthaelt '## Offene Punkte' und Screenshots von Keller und Kontrolle in iPad-Breite (1180 px) neben den Mockup-Bildschirmen."
 ---
 

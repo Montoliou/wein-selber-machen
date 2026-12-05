@@ -1002,3 +1002,12 @@ je Liter statt 2,5, weil Acetaldehyd einen Teil des Schwefels bindet und der Pre
 stärksten Befall hatte. Damit gilt eine Dosis für alle Gefäße. Gesamtschwefel bleibt niedrig
 (bisher rund 25–32 mg/L, jetzt plus 30 mg/L). Presswein bleibt trotzdem getrennt; über einen
 Verschnitt wird beim Abfüllen nach Verkostung entschieden.
+
+**Ablauf geändert (05.12., Andis Vorschlag):** Statt drei Bottichen nur einer. Ballon 1–4 in einen
+20-L-Bottich (nach Trub- und Hautverlust rund 18 L), dort 3 ml Stammlösung je Liter. Ballon 5 und
+der Presswein gehen direkt von Ballon zu Ballon in frisch gespülte Ballons, je 15 ml Stammlösung
+vorgelegt. Der Presswein-Ballon bekommt den Aufkleber 7. Zum Schluss der Bottich zurück in die
+übrigen gespülten Ballons und den 3-L-Ballon 6; ein Rest füllt Ballon 1 (ehemals 5) auf, statt
+einen Ballon halb voll zu lassen. Vorteil: weniger Gefäße, weniger Reinigung, weniger Luftkontakt.
+Stammlösung 2 g auf 200 ml (10 mg/ml) bestätigt. Bedarf rund 85 ml für den Wein plus die
+Gärröhrchen.
